@@ -101,7 +101,7 @@ listed files win over `RAIS_ASSET_BASE` (the Claude Design bundle embeds every i
 - `rais-elements.css` contains `src/index.css`, so it includes its page-level base styles (`* { box-sizing: border-box }`
   and `body` font/colour/background) and the Figtree `@import` from Google Fonts.
 
-## Elements (42)
+## Elements (38)
 
 - [`<rais-accordion-link>`](#rais-accordion-link)
 - [`<rais-applied-filter-chip>`](#rais-applied-filter-chip)
@@ -115,11 +115,7 @@ listed files win over `RAIS_ASSET_BASE` (the Claude Design bundle embeds every i
 - [`<rais-datatable-footer>`](#rais-datatable-footer)
 - [`<rais-date-picker>`](#rais-date-picker)
 - [`<rais-drawer>`](#rais-drawer)
-- [`<rais-dropdown-menu-multiselect>`](#rais-dropdown-menu-multiselect)
-- [`<rais-dropdown-menu-searchable>`](#rais-dropdown-menu-searchable)
 - [`<rais-dropdown-menu>`](#rais-dropdown-menu)
-- [`<rais-dropdown-multiselect>`](#rais-dropdown-multiselect)
-- [`<rais-dropdown-searchable>`](#rais-dropdown-searchable)
 - [`<rais-dropdown>`](#rais-dropdown)
 - [`<rais-ellipse-button>`](#rais-ellipse-button)
 - [`<rais-field-display>`](#rais-field-display)
@@ -338,7 +334,7 @@ Source: `src/components/date-picker/rais-date-picker.component.ts`.
 | instructionsText | `instructions-text` | `instructionsText` | `string` | `"More instructions here."` | The instructions text; long text wraps above the field. |
 | placeholder | `placeholder` | `placeholder` | `string` | `"MM/DD/YYYY"` | Placeholder shown while empty. |
 | value | `value` | `value` | `string` | `"12/21/2024"` | Current value in MM/DD/YYYY format. |
-| state | `state` | `state` | `"focus" \| "error" \| "empty" \| "filled"` | `"empty"` | Visual state — drives border color and icon tint. |
+| state | `state` | `state` | `"default" \| "focus" \| "error" \| "filled"` | `"default"` | Visual state — drives border color and icon tint. |
 | errorMessage | `error-message` | `errorMessage` | `string` | `"Error message."` | Error message (only rendered when state === 'error'). |
 | showClear | `show-clear` | `showClear` | `boolean` | `true` | Show the X that clears the date while one is present. |
 | required | `required` | `required` | `boolean` | `false` | A required field shows `requiredMessage` as an error once cleared. |
@@ -371,62 +367,6 @@ Source: `src/components/drawer/rais-drawer.component.ts`.
 
 Projects its child nodes (`<ng-content>`).
 
-### `<rais-dropdown-menu-multiselect>`
-
-Dropdown Menu - Multiselect — RAIS Inputs component
-
-Source: `src/components/dropdown-menu-multiselect/rais-dropdown-menu-multiselect.component.ts`.
-
-| Input | Attribute | Property | Type | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| options | `options` (JSON) | `options` (recommended) | `string[]` | `["Agency House Account","Johnson, Olivia","Ni…` | Options to choose from, in order |
-| value | `value` (JSON) | `value` (recommended) | `string[]` | `[]` | The applied selection: checked when the menu opens, and pinned to the top |
-| pinSelected | `pin-selected` | `pinSelected` | `boolean` | `true` | Pin the applied selection above a divider at the top of the list |
-| query | `query` | `query` | `string` | `""` | Search text that filters the list (set it to show a filtered mockup) |
-| searchPlaceholder | `search-placeholder` | `searchPlaceholder` | `string` | `"Search"` | Placeholder of the search field |
-| ariaLabel | `aria-label` | `ariaLabel` | `string` | `"Options"` | Accessible name of the list |
-| focusSearch | `focus-search` | `focusSearch` | `boolean` | `false` | Move focus to the search field when the menu appears (a field opening it sets this) |
-| listboxId | `listbox-id` | `listboxId` | `string` | — | `id` of the listbox element, so a combobox can reference it |
-
-| Event | `event.detail` | Description |
-| --- | --- | --- |
-| `apply` | `string[]` | Emits the checked options (in `options` order) when Apply is pressed |
-| `cancel` | `null` (no value) | Emits when Cancel or Escape drops the pending changes |
-| `selectionChange` | `string[]` | Emits the pending (not yet applied) selection whenever a row, Select All or Clear changes it |
-| `queryChange` | `string` | Emits the search text as it is typed |
-
-### `<rais-dropdown-menu-searchable>`
-
-Dropdown Menu - Searchable — RAIS Inputs component
-
-Source: `src/components/dropdown-menu-searchable/rais-dropdown-menu-searchable.component.ts`.
-
-| Input | Attribute | Property | Type | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| options | `options` (JSON) | `options` (recommended) | `SearchableMenuOption[]` | `[{"name":"128 Plumbing Heating Inc","detail":…` | Menu options to render |
-| selectedIndex | `selected-index` | `selectedIndex` | `number` | `-1` | Index of the committed (selected) option, -1 for none |
-| activeIndex | `active-index` | `activeIndex` | `number` | `-1` | Index of the keyboard-active option (arrow-key focus), -1 for none |
-| resultsState | `results-state` | `resultsState` | `"default" \| "filtered" \| "no-results" \| "loading"` | `"default"` | Which panel to show |
-| query | `query` | `query` | `string` | `""` | The typed text, quoted in the no-results copy |
-| noResultsTitle | `no-results-title` | `noResultsTitle` | `string` | `"No matches for “{query}”"` | No-results title; `{query}` is replaced with the typed text |
-| noResultsHint | `no-results-hint` | `noResultsHint` | `string` | `"Check the spelling or try a shorter search."` | No-results hint line |
-| loadingTitle | `loading-title` | `loadingTitle` | `string` | `"Searching…"` | Loading title |
-| loadingHint | `loading-hint` | `loadingHint` | `string` | `"Results update as you type."` | Loading hint line |
-| maxVisibleRows | `max-visible-rows` | `maxVisibleRows` | `number` | `5` | Two-line rows visible before the list scrolls |
-| ariaLabel | `aria-label` | `ariaLabel` | `string` | `"Results"` | Accessible name of the listbox |
-| focusable | `focusable` | `focusable` | `boolean` | `true` | Whether the list can take focus itself (false when a combobox drives it) |
-| listboxId | `listbox-id` | `listboxId` | `string` | — | `id` of the listbox element, so a combobox can reference it |
-| idPrefix | `id-prefix` | `idPrefix` | `string` | — | Prefix for the option ids (`<prefix>-opt-<index>`), for aria-activedescendant |
-
-`options` items: `SearchableMenuOption = { name: string; detail?: string }`
-
-| Event | `event.detail` | Description |
-| --- | --- | --- |
-| `selectedIndexChange` | `number` | Emits the committed index when an option is chosen |
-| `activeIndexChange` | `number` | Emits the keyboard-active index as the arrow keys move it |
-| `optionSelected` | `SearchableMenuSelection` | Emits the chosen option (click, Enter or Space) |
-| `closed` | `null` (no value) | Emits when Escape is pressed on the list |
-
 ### `<rais-dropdown-menu>`
 
 Dropdown Menu — RAIS Inputs component
@@ -435,10 +375,20 @@ Source: `src/components/dropdown-menu/rais-dropdown-menu.component.ts`.
 
 | Input | Attribute | Property | Type | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| options | `options` (JSON) | `options` (recommended) | `string[]` | `["Option 1","Option 2","Option 3","Option 4",…` | Menu options to render |
-| selectedIndex | `selected-index` | `selectedIndex` | `number` | `-1` | Index of the committed (selected) option, -1 for none |
+| options | `options` (JSON) | `options` (recommended) | `DropdownMenuItem[]` | `["Option 1","Option 2","Option 3","Option 4",…` | Menu options: strings, or `{ label, detail?, disabled? }` objects |
+| selection | `selection` | `selection` | `"single" \| "multi"` | `"single"` | `single` commits one row; `multi` shows checkboxes and stays open |
+| selectedIndex | `selected-index` | `selectedIndex` | `number` | `-1` | Single: index of the committed option, -1 for none |
+| selectedOptions | `selected-options` (JSON) | `selectedOptions` (recommended) | `string[]` | `[]` | Multi: labels of the checked options |
 | activeIndex | `active-index` | `activeIndex` | `number` | `-1` | Index of the keyboard-active option (arrow-key focus), -1 for none |
 | maxVisibleRows | `max-visible-rows` | `maxVisibleRows` | `number` | `8` | Rows visible before the list scrolls (the panel's max height) |
+| resultsState | `results-state` | `resultsState` | `"default" \| "filtered" \| "no-results" \| "loading"` | `"default"` | Which panel to show: the list, or the no-results / loading message |
+| query | `query` | `query` | `string` | `""` | The text typed in the field, quoted in the no-results copy |
+| noResultsTitle | `no-results-title` | `noResultsTitle` | `string` | `"No matches for “{query}”"` | No-results title; `{query}` is replaced with the typed text |
+| noResultsHint | `no-results-hint` | `noResultsHint` | `string` | `"Check the spelling or try a shorter search."` | No-results hint line |
+| loadingTitle | `loading-title` | `loadingTitle` | `string` | `"Searching…"` | Loading title |
+| loadingHint | `loading-hint` | `loadingHint` | `string` | `"Results update as you type."` | Loading hint line |
+| showSelectAll | `show-select-all` | `showSelectAll` | `boolean` | `false` | Multi: show Select All / Clear above the list |
+| showFooter | `show-footer` | `showFooter` | `boolean` | `false` | Multi: show Cancel / Apply; the selection only takes effect on Apply |
 | ariaLabel | `aria-label` | `ariaLabel` | `string` | `"Options"` | Accessible name of the listbox |
 | focusable | `focusable` | `focusable` | `boolean` | `true` | Whether the list can take focus itself (false when a combobox drives it) |
 | listboxId | `listbox-id` | `listboxId` | `string` | — | `id` of the listbox element, so a combobox can reference it |
@@ -446,66 +396,13 @@ Source: `src/components/dropdown-menu/rais-dropdown-menu.component.ts`.
 
 | Event | `event.detail` | Description |
 | --- | --- | --- |
-| `selectedIndexChange` | `number` | Emits the committed index when an option is chosen |
+| `selectedIndexChange` | `number` | Single: emits the committed index when an option is chosen |
 | `activeIndexChange` | `number` | Emits the keyboard-active index as the arrow keys move it |
-| `optionSelected` | `DropdownMenuSelection` | Emits the chosen option (click, Enter or Space) |
+| `optionSelected` | `DropdownMenuSelection` | Single: emits the chosen option (click, Enter or Space) |
+| `selectionChange` | `string[]` | Multi: emits the checked labels whenever a row, Select All or Clear changes them |
+| `apply` | `string[]` | Multi with footer: emits the checked labels when Apply is pressed |
+| `cancel` | `null` (no value) | Multi with footer: emits when Cancel or Escape drops the pending changes |
 | `closed` | `null` (no value) | Emits when Escape is pressed on the list |
-
-### `<rais-dropdown-multiselect>`
-
-Dropdown - Multiselect — RAIS Inputs component
-
-Source: `src/components/dropdown-multiselect/rais-dropdown-multiselect.component.ts`.
-
-| Input | Attribute | Property | Type | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| label | `label` | `label` | `string` | `"Label"` | Field label |
-| optional | `optional` | `optional` | `boolean` | `false` | Show "(Optional)" hint |
-| instructions | `instructions` | `instructions` | `boolean` | `true` | Show the instructions line |
-| state | `state` | `state` | `"default" \| "error" \| "mouse-enter" \| "selection" \| "max-selected" \| "open"` | `"default"` | Visual state (`open` draws the menu for static mockups) |
-| chipLabels | `chip-labels` (JSON) | `chipLabels` (recommended) | `string[]` | `["Label","Label","Label"]` | Chip labels shown in 'selection' state |
-| maxSelectedText | `max-selected-text` | `maxSelectedText` | `string` | `"3 items selected"` | Summary text used in 'max-selected' state |
-| errorMessage | `error-message` | `errorMessage` | `string` | `"Error message."` | Error message shown in 'error' state |
-| options | `options` (JSON) | `options` (recommended) | `string[]` | `[]` | Options listed in the menu; with none, the field doesn't open |
-| value | `value` (JSON) | `value` (recommended) | `string[]` | `[]` | Applied selection, shown as chips (or the "N items selected" summary) |
-| maxChips | `max-chips` | `maxChips` | `number` | `3` | Most values shown as chips; more show "N items selected" |
-| placeholder | `placeholder` | `placeholder` | `string` | `"Search..."` | Placeholder shown when nothing is selected |
-
-| Event | `event.detail` | Description |
-| --- | --- | --- |
-| `valueChange` | `string[]` | Emits the new selection when Apply is pressed, a chip is removed or the field is cleared |
-| `openChange` | `boolean` | Emits when the menu opens (true) or closes (false) |
-
-### `<rais-dropdown-searchable>`
-
-Dropdown - Searchable — RAIS Inputs component
-
-Source: `src/components/dropdown-searchable/rais-dropdown-searchable.component.ts`.
-
-| Input | Attribute | Property | Type | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| label | `label` | `label` | `string` | `"Label"` | Field label |
-| optional | `optional` | `optional` | `boolean` | `false` | Show "(Optional)" hint |
-| instructions | `instructions` | `instructions` | `boolean` | `true` | Show the instructions line |
-| instructionsText | `instructions-text` | `instructionsText` | `string` | `"More instructions here."` | The instructions text; long text wraps above the field |
-| placeholder | `placeholder` | `placeholder` | `string` | `"Type name..."` | Placeholder shown when nothing is typed or selected |
-| state | `state` | `state` | `"default" \| "error" \| "selection" \| "open" \| "active"` | `"default"` | Visual state for static mockups |
-| errorMessage | `error-message` | `errorMessage` | `string` | `"Error message."` | Error message shown in 'error' state |
-| value | `value` | `value` | `string` | `""` | The committed selection (its name) |
-| query | `query` | `query` | `string` | `""` | The typed search text |
-| loading | `loading` | `loading` | `boolean` | `false` | Show the loading panel while results are being fetched |
-| options | `options` (JSON) | `options` (recommended) | `SearchableMenuOption[]` | `[{"name":"128 Plumbing Heating Inc","detail":…` | All options; the field filters them against `query` |
-| maxVisibleRows | `max-visible-rows` | `maxVisibleRows` | `number` | `5` | Two-line result rows visible before the panel scrolls |
-
-`options` items: `SearchableMenuOption = { name: string; detail?: string }`
-
-| Event | `event.detail` | Description |
-| --- | --- | --- |
-| `valueChange` | `string` | Emits the committed selection's name ('' when cleared) |
-| `queryChange` | `string` | Emits the typed text as it changes |
-| `optionSelected` | `SearchableOption` | Emits the committed option |
-| `cleared` | `null` (no value) | Emits when the X clears the field |
-| `openChange` | `boolean` | Emits when the results panel opens (true) or closes (false) |
 
 ### `<rais-dropdown>`
 
@@ -516,19 +413,29 @@ Source: `src/components/dropdown/rais-dropdown.component.ts`.
 | Input | Attribute | Property | Type | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | label | `label` | `label` | `string` | `"Label"` | Field label |
+| showLabel | `show-label` | `showLabel` | `boolean` | `true` | Whether to show the label row |
 | optional | `optional` | `optional` | `boolean` | `false` | Whether to show the "(Optional)" hint next to the label |
 | instructions | `instructions` | `instructions` | `boolean` | `false` | Whether to show the instructions line under the label |
-| instructionsText | `instructions-text` | `instructionsText` | `string` | `"More instructions here."` | The instructions text; long text wraps above the trigger |
+| instructionsText | `instructions-text` | `instructionsText` | `string` | `"More instructions here."` | The instructions text; long text wraps above the field |
 | placeholder | `placeholder` | `placeholder` | `string` | `"-- Select --"` | Placeholder shown when there is no value |
-| value | `value` | `value` | `string` | `""` | Currently selected value (empty shows the placeholder) |
-| state | `state` | `state` | `"default" \| "focus" \| "error" \| "filled" \| "open"` | `"default"` | Visual state for static mockups (`open` draws the menu) |
+| selection | `selection` | `selection` | `"single" \| "multi"` | `"single"` | `single` holds one value; `multi` holds several, shown as chips |
+| searchable | `searchable` | `searchable` | `boolean` | `false` | The user types in the field to filter the menu |
+| value | `value` | `value` | `string` | `""` | Single: the selected value (empty shows the placeholder) |
+| values | `values` (JSON) | `values` (recommended) | `string[]` | `[]` | Multi: the selected values |
+| query | `query` | `query` | `string` | `""` | Searchable: the typed text |
+| loading | `loading` | `loading` | `boolean` | `false` | Searchable: show the loading panel while results are being fetched |
+| state | `state` | `state` | `DropdownState` | `"default"` | Visual state for static mockups (`open` and `typing` draw the menu) |
 | errorMessage | `error-message` | `errorMessage` | `string` | `"Error message."` | Error message shown when state === 'error' |
-| options | `options` (JSON) | `options` (recommended) | `string[]` | `["Option 1","Option 2","Option 3","Option 4",…` | Options shown in the menu |
+| options | `options` (JSON) | `options` (recommended) | `DropdownMenuItem[]` | `["Option 1","Option 2","Option 3","Option 4",…` | Menu options: strings, or `{ label, detail?, disabled? }` objects |
 | maxVisibleRows | `max-visible-rows` | `maxVisibleRows` | `number` | `8` | Menu rows visible before the menu scrolls |
+| showSelectAll | `show-select-all` | `showSelectAll` | `boolean` | `false` | Multi: show Select All / Clear above the list |
+| showFooter | `show-footer` | `showFooter` | `boolean` | `false` | Multi: show Cancel / Apply; the selection only takes effect on Apply |
 
 | Event | `event.detail` | Description |
 | --- | --- | --- |
-| `valueChange` | `string` | Emits the new value when an option is committed |
+| `valueChange` | `string` | Single: emits the new value when an option is committed ('' when cleared) |
+| `valuesChange` | `string[]` | Multi: emits the new values when they change |
+| `queryChange` | `string` | Searchable: emits the typed text as it changes |
 | `openChange` | `boolean` | Emits when the menu opens (true) or closes (false) |
 
 ### `<rais-ellipse-button>`
@@ -752,7 +659,7 @@ Source: `src/components/search-bar/rais-search-bar.component.ts`.
 | --- | --- | --- | --- | --- | --- |
 | label | `label` | `label` | `string \| false` | `"Label"` | Label text — pass false (or empty string) to hide |
 | instructions | `instructions` | `instructions` | `boolean` | `true` | Show instructions text |
-| state | `state` | `state` | `"empty" \| "mouse-enter" \| "entered"` | `"empty"` | Visual state |
+| state | `state` | `state` | `"default" \| "focus" \| "filled"` | `"default"` | Visual state |
 | value | `value` | `value` | `string` | `""` | Current input value |
 
 No custom events.
@@ -767,8 +674,11 @@ Source: `src/components/selection-label/rais-selection-label.component.ts`.
 | --- | --- | --- | --- | --- | --- |
 | label | `label` | `label` | `string` | `"Label"` | Chip label text. |
 | style | `style-variant` (or `style` with a keyword) | `styleVariant` | `"squared" \| "rounded"` | `"squared"` | Shape — squared=4px radius (dropdowns), rounded=16px radius (filter bars). |
+| showIcon | `show-icon` | `showIcon` | `boolean` | `true` | Show the remove X on the right (Figma "Show Icon Right"). |
 
-No custom events.
+| Event | `event.detail` | Description |
+| --- | --- | --- |
+| `removed` | `null` (no value) | Emits when the remove X is clicked. |
 
 ### `<rais-slim-tabs>`
 

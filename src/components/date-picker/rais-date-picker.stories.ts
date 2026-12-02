@@ -33,7 +33,7 @@ const meta: Meta<RaisDatePickerComponent> = {
     instructionsText: { control: 'text', description: 'Instructions copy; long text wraps above the field' },
     placeholder:      { control: 'text', description: 'Shown while empty' },
     value:            { control: 'text', description: 'Date in MM/DD/YYYY format' },
-    state:            { control: 'select', options: ['empty', 'filled', 'focus', 'error'], description: 'Visual state — border and icon tint' },
+    state:            { control: 'select', options: ['default', 'filled', 'focus', 'error'], description: 'Visual state — border and icon tint' },
     errorMessage:     { control: 'text', description: 'Shown under the field in the error state' },
     showClear:        { control: 'boolean', description: 'Show the X that clears the date while one is present' },
     required:         { control: 'boolean', description: 'Clearing a required field shows `requiredMessage` as an error' },
@@ -47,15 +47,15 @@ const meta: Meta<RaisDatePickerComponent> = {
 export default meta;
 type Story = StoryObj<RaisDatePickerComponent>;
 
-export const Empty: Story = {
-  args: { label: 'Label', state: 'empty', instructions: true },
+export const Default: Story = {
+  args: { label: 'Label', state: 'default', instructions: true },
 };
 
 export const Filled: Story = {
   args: { label: 'Label', state: 'filled', value: '12/21/2024', instructions: true },
 };
 
-export const OnFocus: Story = {
+export const Focus: Story = {
   args: { label: 'Label', state: 'focus', value: '12/21/2024', instructions: true },
 };
 
@@ -64,7 +64,7 @@ export const Error: Story = {
 };
 
 export const Optional: Story = {
-  args: { label: 'Label', optional: true, state: 'empty', instructions: true },
+  args: { label: 'Label', optional: true, state: 'default', instructions: true },
 };
 
 /** Optional field: clicking the X returns it to the empty state. */
@@ -86,7 +86,7 @@ export const AllVariants: Story = {
   render: () => ({
     template: `
       <div style="display:flex;flex-direction:column;gap:24px;padding:24px;background:#F0F2F5;border-radius:8px;width:350px;">
-        <rais-date-picker label="Empty"    state="empty"                          [instructions]="true"></rais-date-picker>
+        <rais-date-picker label="Empty"    state="default"                        [instructions]="true"></rais-date-picker>
         <rais-date-picker label="Filled"   state="filled" value="12/21/2024"      [instructions]="true"></rais-date-picker>
         <rais-date-picker label="On Focus" state="focus"  value="12/21/2024"      [instructions]="true"></rais-date-picker>
         <rais-date-picker label="Error"    state="error"  value="12/21/2024"      [instructions]="true" errorMessage="Error message."></rais-date-picker>

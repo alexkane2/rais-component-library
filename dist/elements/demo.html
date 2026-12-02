@@ -82,7 +82,7 @@
           </figure>
           <figure class="demo-item">
             <figcaption><code>&lt;rais-search-bar&gt;</code></figcaption>
-            <rais-search-bar label="Search payments" value="Royal Tents" state="entered" instructions="false"></rais-search-bar>
+            <rais-search-bar label="Search payments" value="Royal Tents" state="filled" instructions="false"></rais-search-bar>
           </figure>
           <figure class="demo-item">
             <figcaption><code>&lt;rais-date-picker&gt;</code></figcaption>
@@ -97,42 +97,46 @@
             <rais-dropdown id="agency-dropdown" label="Agency" value="Gloucester Insurance Agency Inc." state="open"></rais-dropdown>
           </figure>
           <figure class="demo-item" style="min-height: 420px">
-            <figcaption><code>&lt;rais-dropdown-searchable&gt;</code> <code>options</code> as a JSON attribute</figcaption>
-            <rais-dropdown-searchable
+            <figcaption><code>&lt;rais-dropdown searchable&gt;</code> <code>options</code> as a JSON attribute</figcaption>
+            <rais-dropdown
               label="Insured"
-              state="active"
-              instructions="false"
+              searchable
+              state="typing"
+              query="roy"
               options='[
-                {"name": "Royal Tents and Events LLC", "detail": "14 Harbor Rd, Mystic, CT 06355"},
-                {"name": "Royal Oak Landscaping Inc", "detail": "220 Main St, Southbury, CT 06488"},
-                {"name": "Roy Plumbing & Heating", "detail": ""},
-                {"name": "Royce Dental Group PC", "detail": "9 Elm St, New Haven, CT 06510"}
+                {"label": "Royal Tents and Events LLC", "detail": "14 Harbor Rd, Mystic, CT 06355"},
+                {"label": "Royal Oak Landscaping Inc", "detail": "220 Main St, Southbury, CT 06488"},
+                {"label": "Roy Plumbing & Heating"},
+                {"label": "Royce Dental Group PC", "detail": "9 Elm St, New Haven, CT 06510"}
               ]'
-            ></rais-dropdown-searchable>
+            ></rais-dropdown>
           </figure>
           <figure class="demo-item">
-            <figcaption><code>&lt;rais-dropdown-multiselect&gt;</code></figcaption>
-            <rais-dropdown-multiselect
+            <figcaption><code>&lt;rais-dropdown selection="multi"&gt;</code></figcaption>
+            <rais-dropdown
               label="Lines of business"
-              state="selection"
-              instructions="false"
-              chip-labels='["Property", "Auto", "Umbrella"]'
-            ></rais-dropdown-multiselect>
+              selection="multi"
+              values='["Property", "Auto", "Umbrella"]'
+              options='["Property", "Auto", "Umbrella", "Workers Compensation", "Cyber"]'
+            ></rais-dropdown>
           </figure>
           <figure class="demo-item">
-            <figcaption><code>&lt;rais-dropdown-menu-multiselect&gt;</code></figcaption>
-            <rais-dropdown-menu-multiselect
+            <figcaption><code>&lt;rais-dropdown-menu selection="multi"&gt;</code> with Select All and Apply</figcaption>
+            <rais-dropdown-menu
+              selection="multi"
+              show-select-all
+              show-footer
               options='["Agency House Account", "Johnson, Olivia", "Nicola, Sarah", "Wentz, Douglas", "Spencer, Dana", "Haggerty, James"]'
-              value='["Spencer, Dana", "Haggerty, James"]'
-            ></rais-dropdown-menu-multiselect>
+              selected-options='["Spencer, Dana", "Haggerty, James"]'
+            ></rais-dropdown-menu>
           </figure>
           <figure class="demo-item">
             <figcaption><code>&lt;rais-dropdown-menu&gt;</code></figcaption>
-            <rais-dropdown-menu options='["Received date", "Amount", "Insured name", "Agency", "Policy #"]' selected-index="1" show-scrollbar="false"></rais-dropdown-menu>
+            <rais-dropdown-menu options='["Received date", "Amount", "Insured name", "Agency", "Policy #"]' selected-index="1"></rais-dropdown-menu>
           </figure>
           <figure class="demo-item">
-            <figcaption><code>&lt;rais-dropdown-menu-searchable&gt;</code> <code>options</code> set from JS</figcaption>
-            <rais-dropdown-menu-searchable id="agency-menu" selected-index="0"></rais-dropdown-menu-searchable>
+            <figcaption><code>&lt;rais-dropdown-menu&gt;</code> two-line <code>options</code> set from JS</figcaption>
+            <rais-dropdown-menu id="agency-menu" selected-index="0"></rais-dropdown-menu>
           </figure>
           <figure class="demo-item">
             <figcaption><code>&lt;rais-page-filter-dropdown&gt;</code></figcaption>
@@ -352,9 +356,9 @@
         'Southbury Risk Partners',
       ];
       document.getElementById('agency-menu').options = [
-        { name: 'Gloucester Insurance Agency Inc.', detail: '41 Main St, Gloucester, MA 01930' },
-        { name: 'Hanover Street Insurance', detail: '500 Hanover St, Boston, MA 02113' },
-        { name: 'Mystic Harbor Agency LLC', detail: '' },
+        { label: 'Gloucester Insurance Agency Inc.', detail: '41 Main St, Gloucester, MA 01930' },
+        { label: 'Hanover Street Insurance', detail: '500 Hanover St, Boston, MA 02113' },
+        { label: 'Mystic Harbor Agency LLC' },
       ];
       document.getElementById('policy-card').listItems = [
         { label: 'Policy #', value: 'N-2026-0418' },

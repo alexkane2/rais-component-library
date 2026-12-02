@@ -16,11 +16,7 @@ import { RaisContentCardComponent } from './components/content-card/rais-content
 import { RaisDatatableFooterComponent } from './components/datatable-footer/rais-datatable-footer.component';
 import { RaisDatePickerComponent } from './components/date-picker/rais-date-picker.component';
 import { RaisDrawerComponent } from './components/drawer/rais-drawer.component';
-import { RaisDropdownMenuMultiselectComponent } from './components/dropdown-menu-multiselect/rais-dropdown-menu-multiselect.component';
-import { RaisDropdownMenuSearchableComponent } from './components/dropdown-menu-searchable/rais-dropdown-menu-searchable.component';
 import { RaisDropdownMenuComponent } from './components/dropdown-menu/rais-dropdown-menu.component';
-import { RaisDropdownMultiselectComponent } from './components/dropdown-multiselect/rais-dropdown-multiselect.component';
-import { RaisDropdownSearchableComponent } from './components/dropdown-searchable/rais-dropdown-searchable.component';
 import { RaisDropdownComponent } from './components/dropdown/rais-dropdown.component';
 import { RaisEllipseButtonComponent } from './components/ellipse-button/rais-ellipse-button.component';
 import { RaisFieldDisplayComponent } from './components/field-display/rais-field-display.component';
@@ -60,11 +56,7 @@ defineRaisElements([
   ['rais-datatable-footer', RaisDatatableFooterComponent],
   ['rais-date-picker', RaisDatePickerComponent],
   ['rais-drawer', RaisDrawerComponent],
-  ['rais-dropdown-menu-multiselect', RaisDropdownMenuMultiselectComponent],
-  ['rais-dropdown-menu-searchable', RaisDropdownMenuSearchableComponent],
   ['rais-dropdown-menu', RaisDropdownMenuComponent],
-  ['rais-dropdown-multiselect', RaisDropdownMultiselectComponent],
-  ['rais-dropdown-searchable', RaisDropdownSearchableComponent],
   ['rais-dropdown', RaisDropdownComponent],
   ['rais-ellipse-button', RaisEllipseButtonComponent],
   ['rais-field-display', RaisFieldDisplayComponent],

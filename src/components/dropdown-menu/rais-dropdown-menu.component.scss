@@ -2,12 +2,17 @@
 // Mirrors the Figma `Dropdown Menu` set and `Dropdown Menu / Option` states.
 // All colors, spacing and radii come from the RAIS tokens in src/index.css:
 //   panel             --color-surface-primary / --color-border-default / --shadow-md
-//   panel padding     --spacing-03 (8px)
+//   panel padding     --spacing-03 (8px); 8px between header, list and footer
 //   option padding    --spacing-03 --spacing-05 (8px 12px), radius --border-radius-sm
 //   option text       --font-size-sm, --color-text-primary
+//   option detail     --font-size-xs, --color-text-secondary
 //   hover             --color-bg-hover
 //   keyboard active   --color-bg-hover + 2px inset --color-border-focus ring
-//   selected          --color-bg-selected + --color-link-primary (same weight as the other states)
+//   selected (single) --color-bg-selected + --color-link-primary (same weight as the other states)
+//   selected (multi)  checked checkbox, default background
+//   disabled          --color-text-disabled, not selectable
+//   Select All/Clear  --color-btn-*-secondary (22px tall)
+//   Cancel / Apply    --color-border-dark outline / --color-btn-bg-primary (28px tall)
 //   scrollbar         thumb --color-border-default on --color-divider track
 
 // Figma: 2px between option rows (smaller than the smallest spacing token).
@@ -19,7 +24,15 @@ $row-height: 36px; // 20px line + 2 × --spacing-03 — keep in sync with ROW_HE
   font-family: var(--font-family-text);
 }
 
+%focus-ring {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
 .rais-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-03);
   width: 100%;
   box-sizing: border-box;
   background: var(--color-surface-primary);
@@ -27,14 +40,54 @@ $row-height: 36px; // 20px line + 2 × --spacing-03 — keep in sync with ROW_HE
   border-radius: var(--border-radius-sm);
   padding: var(--spacing-03);
   box-shadow: var(--shadow-md);
-  outline: none;
 
-  &:focus-visible { border-color: var(--color-border-focus); }
+  // The list itself has keyboard focus (a menu used on its own).
+  &:has(.rais-menu__viewport:focus-visible) { border-color: var(--color-border-focus); }
 
+  // ── Select All · Clear ──────────────────────────────────────────────────
+  &__header,
+  &__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-03);
+  }
+
+  &__bulk {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-03);
+  }
+
+  &__bulk-btn {
+    padding: calc(var(--spacing-01) - 1px) calc(var(--spacing-03) - 1px); // 22px tall
+    background: var(--color-btn-bg-secondary);
+    border: 1px solid var(--color-btn-border-secondary);
+    border-radius: var(--border-radius-sm);
+    font-family: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+    color: var(--color-btn-text-secondary);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover { background: var(--color-btn-bg-secondary-hover); }
+    &:focus-visible { @extend %focus-ring; }
+  }
+
+  &__divider {
+    height: 1px;
+    flex-shrink: 0;
+    background: var(--color-divider);
+  }
+
+  // ── List ────────────────────────────────────────────────────────────────
   // The viewport is capped at `maxVisibleRows` rows and scrolls inside the panel.
   &__viewport {
+    position: relative; // offsetTop of the rows is measured from here
     overflow-y: auto;
     overflow-x: hidden;
+    outline: none;
     scrollbar-width: thin;
     scrollbar-color: var(--color-border-default) var(--color-divider);
     scrollbar-gutter: stable;
@@ -53,7 +106,8 @@ $row-height: 36px; // 20px line + 2 × --spacing-03 — keep in sync with ROW_HE
 
   &__option {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
+    gap: var(--spacing-03);
     min-height: $row-height;
     box-sizing: border-box;
     padding: var(--spacing-03) var(--spacing-05);
@@ -63,10 +117,7 @@ $row-height: 36px; // 20px line + 2 × --spacing-03 — keep in sync with ROW_HE
     line-height: 20px;
     color: var(--color-text-primary);
     cursor: pointer;
-    // Long labels wrap onto further lines (Figma: the option label fills the row and wraps);
-    // the row grows past $row-height, so fewer rows fit in the max height.
-    white-space: normal;
-    overflow-wrap: anywhere;
+    user-select: none;
 
     &:hover { background: var(--color-bg-hover); }
 
@@ -76,14 +127,112 @@ $row-height: 36px; // 20px line + 2 × --spacing-03 — keep in sync with ROW_HE
       box-shadow: inset 0 0 0 2px var(--color-border-focus);
     }
 
-    // The committed value: background + blue text only. The weight never changes
-    // between states, so a label measures and wraps the same way in every state
-    // and nothing reflows when a row is selected (CRE-3438).
+    // Single: the committed value — background + blue text only. The weight never
+    // changes between states, so a label measures and wraps the same way in every
+    // state and nothing reflows when a row is selected (CRE-3438).
     &--selected,
     &--selected:hover,
     &--selected.rais-menu__option--active {
       background: var(--color-bg-selected);
-      color: var(--color-link-primary);
+      .rais-menu__label { color: var(--color-link-primary); }
+    }
+
+    &--disabled,
+    &--disabled:hover {
+      background: transparent;
+      color: var(--color-text-disabled);
+      cursor: default;
+      .rais-menu__detail { color: var(--color-text-disabled); }
+    }
+  }
+
+  &__check {
+    display: flex; // no inline-block baseline gap under the 14px box
+    flex-shrink: 0;
+    margin-top: 3px; // centers the 14px box on the 20px first line
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  // Long labels wrap onto further lines (Figma: the label fills the row and wraps);
+  // the row grows past $row-height, so fewer rows fit in the max height.
+  &__label,
+  &__detail {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  &__detail {
+    font-size: var(--font-size-xs);
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+  }
+
+  // ── No results / loading ────────────────────────────────────────────────
+  &__message {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-01);
+    padding: var(--spacing-03) var(--spacing-05);
+  }
+
+  &__message-title {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    line-height: 20px;
+    color: var(--color-text-primary);
+  }
+
+  &__message-hint {
+    font-size: var(--font-size-xs);
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+  }
+
+  // ── Cancel · Apply ──────────────────────────────────────────────────────
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-05);
+  }
+
+  &__btn {
+    padding: calc(var(--spacing-02) - 1px) calc(var(--spacing-05) - 1px); // 28px tall
+    border: 1px solid transparent;
+    border-radius: var(--border-radius-sm);
+    font-family: inherit;
+    font-size: 13px; // Figma Label/M SemiBold
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+    letter-spacing: 0.39px;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:focus-visible { @extend %focus-ring; }
+
+    &--cancel {
+      background: var(--color-surface-primary);
+      border-color: var(--color-border-dark);
+      color: var(--color-display-primary);
+
+      &:hover { background: var(--color-bg-hover); }
+    }
+
+    &--apply {
+      background: var(--color-btn-bg-primary);
+      border-color: var(--color-btn-bg-primary);
+      color: var(--color-btn-text-primary);
+
+      &:hover {
+        background: var(--color-btn-bg-primary-hover);
+        border-color: var(--color-btn-bg-primary-hover);
+      }
     }
   }
 }

@@ -1,25 +1,82 @@
 <div
   class="rais-menu"
-  role="listbox"
-  [id]="listboxId || null"
-  [attr.aria-label]="ariaLabel"
-  [attr.aria-activedescendant]="activeOptionId"
-  [attr.tabindex]="focusable ? 0 : -1"
-  (keydown)="onKeydown($event)"
+  [class.rais-menu--multi]="isMulti"
+  [class.rais-menu--message]="!showList"
+  (keydown.escape)="onEscape($event)"
 >
-  <div #viewport class="rais-menu__viewport" [style.max-height]="maxHeight">
-    <div class="rais-menu__options">
+  <!-- Multi: Select All / Clear (Figma "Show Select All") -->
+  <div *ngIf="showHeader" class="rais-menu__header">
+    <div class="rais-menu__bulk">
+      <button type="button" class="rais-menu__bulk-btn" (click)="selectAll()">Select All</button>
+      <button type="button" class="rais-menu__bulk-btn" (click)="clear()">Clear</button>
+    </div>
+    <div class="rais-menu__divider" aria-hidden="true"></div>
+  </div>
+
+  <div
+    *ngIf="showList"
+    #viewport
+    class="rais-menu__viewport"
+    role="listbox"
+    [id]="listboxId || null"
+    [style.max-height]="maxHeight"
+    [attr.aria-label]="ariaLabel"
+    [attr.aria-multiselectable]="isMulti ? true : null"
+    [attr.aria-activedescendant]="activeOptionId"
+    [attr.tabindex]="focusable ? 0 : -1"
+    (keydown)="onKeydown($event)"
+  >
+    <div class="rais-menu__options" role="presentation">
       <div
-        *ngFor="let o of options; let i = index; trackBy: trackOption"
+        *ngFor="let o of rows; let i = index; trackBy: trackOption"
         class="rais-menu__option"
         role="option"
         [id]="optionId(i)"
         [attr.data-rais-option]="i"
-        [attr.aria-selected]="i === selectedIndex"
-        [class.rais-menu__option--active]="i === activeIndex"
-        [class.rais-menu__option--selected]="i === selectedIndex"
+        [attr.aria-selected]="isSelected(i)"
+        [attr.aria-disabled]="o.disabled ? true : null"
+        [class.rais-menu__option--active]="i === activeIndex && !o.disabled"
+        [class.rais-menu__option--selected]="!isMulti && i === selectedIndex"
+        [class.rais-menu__option--disabled]="o.disabled"
         (click)="select(i)"
-      >{{ o }}</div>
+        (mouseenter)="hoveredIndex = i"
+        (mouseleave)="hoveredIndex = -1"
+      >
+        <rais-radio-or-checkbox
+          *ngIf="isMulti"
+          class="rais-menu__check"
+          type="checkbox"
+          size="large"
+          label=""
+          aria-hidden="true"
+          [state]="checkState(o, i)"
+        ></rais-radio-or-checkbox>
+        <span class="rais-menu__text">
+          <span class="rais-menu__label">{{ o.label }}</span>
+          <span *ngIf="o.detail" class="rais-menu__detail">{{ o.detail }}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- No results / loading: the panel stays open -->
+  <div
+    *ngIf="!showList"
+    class="rais-menu__message"
+    role="status"
+    [id]="listboxId || null"
+    [attr.aria-busy]="resultsState === 'loading' ? true : null"
+  >
+    <div class="rais-menu__message-title">{{ messageTitle }}</div>
+    <div class="rais-menu__message-hint">{{ messageHint }}</div>
+  </div>
+
+  <!-- Multi: Cancel / Apply (Figma "Show Footer") -->
+  <div *ngIf="showActions" class="rais-menu__footer">
+    <div class="rais-menu__divider" aria-hidden="true"></div>
+    <div class="rais-menu__actions">
+      <button type="button" class="rais-menu__btn rais-menu__btn--cancel" (click)="onCancel()">Cancel</button>
+      <button type="button" class="rais-menu__btn rais-menu__btn--apply" (click)="onApply()">Apply</button>
     </div>
   </div>
 </div>

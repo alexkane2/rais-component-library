@@ -5,10 +5,12 @@ import { FormsModule } from '@angular/forms';
 /**
  * Search Bar — RAIS Inputs component
  *
- * 40px tall search input with optional label + instructions.
+ * 40px tall search input with optional label + instructions. Mirrors the
+ * Figma `Search Bar` set (file cCX0CnHdQeFNhZBkP12aWS, Inputs page): default,
+ * filled, focus.
  * Uses boxicon: assets/boxicons/bx-search.svg
  */
-export type SearchBarState = 'empty' | 'entered' | 'mouse-enter';
+export type SearchBarState = 'default' | 'filled' | 'focus';
 
 @Component({
   selector: 'rais-search-bar',
@@ -23,7 +25,7 @@ export class RaisSearchBarComponent {
   /** Show instructions text */
   @Input() instructions: boolean = true;
   /** Visual state */
-  @Input() state: SearchBarState = 'empty';
+  @Input() state: SearchBarState = 'default';
   /** Current input value */
   @Input() value: string = '';
 
@@ -31,9 +33,9 @@ export class RaisSearchBarComponent {
     return this.label !== false && this.label !== '';
   }
   get isFocus(): boolean {
-    return this.state === 'mouse-enter';
+    return this.state === 'focus';
   }
   get isEntered(): boolean {
-    return this.state === 'entered';
+    return this.state === 'filled';
   }
 }

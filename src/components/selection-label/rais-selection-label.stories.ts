@@ -5,6 +5,16 @@ const meta: Meta<RaisSelectionLabelComponent> = {
   title: 'RAIS/Inputs/Selection Label',
   component: RaisSelectionLabelComponent,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'The removable chip for a chosen value. Mirrors the Figma `Selection Label` set: `squared` for the chips ' +
+          'inside a multi-select **Dropdown**, `rounded` for filter bars. The X emits `removed`; hide it with `showIcon`.\n\n' +
+          'Tokens: `--color-bg-selected`, `--color-border-focus`, `--color-text-primary`, `--color-icon-focused`.',
+      },
+    },
+  },
   argTypes: {
     label: { control: 'text', description: 'Chip label text' },
     style: {
@@ -12,6 +22,8 @@ const meta: Meta<RaisSelectionLabelComponent> = {
       options: ['squared', 'rounded'],
       description: 'squared=4px radius (used in multiselect dropdowns) | rounded=16px radius (used in filter bars)',
     },
+    showIcon: { control: 'boolean', description: 'Show the remove X on the right' },
+    removed: { action: 'removed', description: 'Emits when the remove X is clicked' },
   },
 };
 
@@ -24,6 +36,10 @@ export const Squared: Story = {
 
 export const Rounded: Story = {
   args: { label: 'Label', style: 'rounded' },
+};
+
+export const WithoutIcon: Story = {
+  args: { label: 'Label', style: 'squared', showIcon: false },
 };
 
 // `style` must be bound ([style]="'rounded'"): a static style="rounded" attribute is inline CSS and never reaches the input.

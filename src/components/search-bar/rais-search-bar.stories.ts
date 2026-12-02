@@ -6,6 +6,15 @@ const meta: Meta<RaisSearchBarComponent> = {
   title: 'RAIS/Inputs/Search Bar',
   component: RaisSearchBarComponent,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '40px search input with an optional label and instructions. Mirrors the Figma `Search Bar` set: ' +
+          '`default`, `filled` and `focus`. For the pill-shaped search above tables use **PageFilter Searchbar**.',
+      },
+    },
+  },
   decorators: [
     moduleMetadata({
       imports: [RaisSearchBarComponent],
@@ -14,7 +23,7 @@ const meta: Meta<RaisSearchBarComponent> = {
   argTypes: {
     label:        { control: 'text' },
     instructions: { control: 'boolean' },
-    state:        { control: 'select', options: ['empty', 'entered', 'mouse-enter'] },
+    state:        { control: 'select', options: ['default', 'filled', 'focus'], description: 'Visual state: `default` (placeholder), `filled` (with `value`) or `focus`' },
     value:        { control: 'text' },
   },
 };
@@ -22,20 +31,20 @@ const meta: Meta<RaisSearchBarComponent> = {
 export default meta;
 type Story = StoryObj<RaisSearchBarComponent>;
 
-export const Empty: Story = {
-  args: { label: 'Label', state: 'empty', instructions: true },
+export const Default: Story = {
+  args: { label: 'Label', state: 'default', instructions: true },
 };
 
-export const Entered: Story = {
-  args: { label: 'Label', state: 'entered', instructions: true, value: 'Text' },
+export const Filled: Story = {
+  args: { label: 'Label', state: 'filled', instructions: true, value: 'Text' },
 };
 
-export const MouseEnter: Story = {
-  args: { label: 'Label', state: 'mouse-enter', instructions: true },
+export const Focus: Story = {
+  args: { label: 'Label', state: 'focus', instructions: true },
 };
 
 export const NoLabel: Story = {
-  args: { label: false, state: 'empty', instructions: false },
+  args: { label: false, state: 'default', instructions: false },
 };
 
 export const AllVariants: Story = {
@@ -43,9 +52,9 @@ export const AllVariants: Story = {
     props: args,
     template: `
       <div style="display:flex;flex-direction:column;gap:24px;padding:24px;background:#F0F2F5;border-radius:8px;">
-        <rais-search-bar label="Label" state="empty"       [instructions]="true"></rais-search-bar>
-        <rais-search-bar label="Label" state="entered"     [instructions]="true" value="Text"></rais-search-bar>
-        <rais-search-bar label="Label" state="mouse-enter" [instructions]="true"></rais-search-bar>
+        <rais-search-bar label="Label" state="default" [instructions]="true"></rais-search-bar>
+        <rais-search-bar label="Label" state="filled"  [instructions]="true" value="Text"></rais-search-bar>
+        <rais-search-bar label="Label" state="focus"   [instructions]="true"></rais-search-bar>
       </div>
     `,
   }),

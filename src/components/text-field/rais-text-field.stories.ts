@@ -41,7 +41,7 @@ export const Filled: Story = {
   args: { label: 'Label', value: 'Text', state: 'filled', size: 'single-line', instructions: true },
 };
 
-export const OnFocus: Story = {
+export const Focus: Story = {
   args: { label: 'Label', value: 'Text', state: 'focus', size: 'single-line', instructions: true },
 };
 
