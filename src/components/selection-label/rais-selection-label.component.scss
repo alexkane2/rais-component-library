@@ -1,9 +1,10 @@
 // Selection Label — RAIS Inputs component
-// Color tokens inlined from Figma variables:
-//   chip bg     #EDF6FC
-//   chip border #007CBD
-//   chip text   #454545
-//   chip icon   #007CBD
+// Mirrors the Figma `Selection Label` set. Colors come from the RAIS tokens in
+// src/index.css:
+//   chip bg     --color-bg-selected
+//   chip border --color-border-focus
+//   chip text   --color-text-primary
+//   chip icon   --color-icon-focused
 
 :host {
   display: inline-block;
@@ -12,13 +13,13 @@
 .rais-sel-label {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: #EDF6FC;
-  border: 1px solid #007CBD;
-  font-family: 'Figtree', sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  color: #454545;
+  gap: var(--spacing-01);
+  background: var(--color-bg-selected);
+  border: 1px solid var(--color-border-focus);
+  font-family: var(--font-family-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
   white-space: nowrap;
 
   // Squared: padding T4 R6 B4 L8, radius 4px
@@ -42,7 +43,7 @@
     display: inline-block;
     flex-shrink: 0;
     cursor: pointer;
-    background-color: #007CBD;
+    background-color: var(--color-icon-focused);
     -webkit-mask: url('/assets/boxicons/bx-x-large-spacing.svg') no-repeat center / 10.67px 10.67px;
             mask: url('/assets/boxicons/bx-x-large-spacing.svg') no-repeat center / 10.67px 10.67px;
   }

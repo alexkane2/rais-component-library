@@ -59,7 +59,7 @@ export const COMPONENTS = {
     notes: [
       'Write the colon into `category` (`"Region:"`); the chip prints it as given.',
       '`dismissible={false}` marks a must-have filter (no X). `showIcon` adds the filter glyph.',
-      'The X has no event of its own: remove the chip from your state in `onClick`.',
+      'The X emits `onRemoved`: remove the chip from your state there. `showIcon={false}` hides the X.',
     ],
     preview: {
       layout: 'row',
@@ -170,12 +170,12 @@ export const COMPONENTS = {
     summary: 'A fluid date field showing a MM/DD/YYYY value or a placeholder, with a clear X and a trailing calendar icon.',
     example: '<DatePicker label="Effective Date" state="filled" value="12/21/2024" required onValueChange={(v) => setDate(v)} />',
     notes: [
-      '`state` is the look — `empty`, `filled`, `focus` or `error` (with `errorMessage`); match it to `value`.',
-      'While a date is present the X (`showClear`) clears it and emits `onCleared` and `onValueChange("")`: an optional field goes back to `empty`, a `required` one shows `requiredMessage` as an error until a date is chosen.',
+      '`state` is the look — `default`, `filled`, `focus` or `error` (with `errorMessage`); match it to `value`.',
+      'While a date is present the X (`showClear`) clears it and emits `onCleared` and `onValueChange("")`: an optional field goes back to `default`, a `required` one shows `requiredMessage` as an error until a date is chosen.',
       'It fills its container: wrap it to size it (the stories use 350px). `optional` adds "(Optional)" after the label; `instructions` shows `instructionsText`.',
       'It does not open a calendar: `onCalendarClicked` fires from the icon; show `Calendar` next to it when a design needs the open picker.',
     ],
-    preview: { layout: 'grid', min: 360, height: 420, stories: ['Empty', 'Filled', 'On Focus', 'Error', 'Clear Required'] },
+    preview: { layout: 'grid', min: 360, height: 420, stories: ['Default', 'Filled', 'Focus', 'Error', 'Clear Required'] },
   },
   'rais-drawer': {
     summary: 'A right-side slide-over panel with a heading, a close X, a scrolling body for your content and a full-width call to action at the bottom.',
@@ -200,69 +200,33 @@ export const COMPONENTS = {
       ],
     },
   },
-  'rais-dropdown-menu-multiselect': {
-    summary: 'The checkbox panel under the multiselect field: Select All and Clear, a search, a scrolling checkbox list, and Cancel and Apply.',
-    example:
-      '<DropdownMenuMultiselect options={producers} value={["Spencer, Dana", "Haggerty, James"]} onApply={(names) => setProducers(names)} onCancel={close} />',
-    notes: [
-      'Checking rows is pending until Apply, which emits the checked options in `options` order (`onApply`). Cancel or Escape drops the changes (`onCancel`).',
-      'The applied selection (`value`) is pinned above a divider at the top of the list; `pinSelected={false}` turns that off. Rows do not move while they are checked.',
-      'The search filters both groups; Select All checks the rows that match it, Clear unchecks everything. The list stops at 213px and scrolls.',
-      'It is the panel alone: `DropdownMultiselect` draws it under its field when given `options`.',
-    ],
-    preview: { layout: 'row', height: 420, stories: ['Default', 'With Selection', 'Filtered'] },
-  },
-  'rais-dropdown-menu-searchable': {
-    summary: 'The results panel under the searchable dropdown: two-line options, filtered, no-results and loading states, scrolling after five rows.',
-    example:
-      '<DropdownMenuSearchable options={[{ name: "A Plus Plumbing LLC", detail: "25 Sycamore Avenue, Gustine, CA 92794" }]} selectedIndex={0} activeIndex={0} resultsState="filtered" query="plu" />',
-    notes: [
-      '`resultsState` picks the panel: `default` (full list), `filtered` (the matches), `no-results` (copy quoting `query`) or `loading`.',
-      '`selectedIndex` is the committed value (blue); `activeIndex` the keyboard-active row (focus ring). `maxVisibleRows` (5) caps the height; longer lists scroll inside the panel.',
-      'It is the panel alone: place it under the field it belongs to. `DropdownSearchable` draws it itself.',
-    ],
-    preview: { layout: 'row', height: 360, stories: ['Default', 'Filtered', 'No Results', 'Loading'] },
-  },
   'rais-dropdown-menu': {
-    summary: 'A standalone option list with selected and keyboard-active rows that stops at eight rows and scrolls.',
-    example: '<DropdownMenu options={["Johnson, Olivia", "Nicola, Sarah", "Wentz, Douglas"]} selectedIndex={1} activeIndex={2} onOptionSelected={({ option }) => pick(option)} />',
+    summary: 'The one menu panel for every dropdown: single rows or multi-select checkboxes, optional Select All / Clear and Cancel / Apply, filtered, no-results and loading states, scrolling after eight rows.',
+    example:
+      '<DropdownMenu selection="multi" showSelectAll showFooter options={producers} selectedOptions={["Spencer, Dana", "Haggerty, James"]} onApply={(names) => setProducers(names)} onCancel={close} />',
     notes: [
-      'Use it for menus and popovers that have no field; `Dropdown` draws it under its trigger.',
-      '`selectedIndex` is the committed value (blue); `activeIndex` the row reached with the arrow keys (focus ring), kept distinct from hover. `maxVisibleRows` (8) caps the height; longer lists scroll inside the panel with a real scrollbar.',
-      'With focus on the list, Up/Down move the active row, Enter or Space commit (`onOptionSelected`), Escape emits `onClosed`.',
+      'Use it for menus and popovers that have no field; `Dropdown` draws it under its field. It replaces the former `DropdownMenuMultiselect` and `DropdownMenuSearchable`.',
+      '`selection="single"`: `selectedIndex` is the committed value (blue) and a click commits (`onOptionSelected`). `selection="multi"`: rows carry a checkbox, `selectedOptions` are the checked labels and every check emits `onSelectionChange`.',
+      '`showSelectAll` adds Select All / Clear. `showFooter` adds Cancel / Apply: checks are then pending until Apply (`onApply`); Cancel or Escape drops them (`onCancel`). Do not use the footer for a single select.',
+      'An option is a string or `{ label, detail, disabled }`: `detail` adds a second line, `disabled` rows cannot be chosen.',
+      '`resultsState` picks the panel: `default`, `filtered`, `no-results` (copy quoting `query`) or `loading`. There is no search box in the menu: the search is typed in the `Dropdown` field.',
+      '`activeIndex` is the row reached with the arrow keys (focus ring), kept distinct from hover. `maxVisibleRows` (8) caps the height; longer lists scroll inside the panel with a real scrollbar.',
     ],
-    preview: { layout: 'row', height: 400, stories: ['Default', 'With Selection', 'Long List Scrolls'] },
-  },
-  'rais-dropdown-multiselect': {
-    summary: 'A multi-select field that shows selections as removable chips and opens a checkbox menu with search, Select All, Clear, Cancel and Apply.',
-    example: '<DropdownMultiselect label="Producers" options={producers} value={selected} onValueChange={(names) => setSelected(names)} />',
-    notes: [
-      'Give it `options` and it opens `DropdownMenuMultiselect` under the field. Apply sets `value` and emits `onValueChange`; Cancel, Escape or a click outside closes without changes.',
-      'Up to `maxChips` (3) values show as squared `SelectionLabel` chips — each X removes one, the field X clears all — and more show as "N items selected".',
-      '`state` forces the look for mockups: `default`, `mouse-enter`, `selection` (chips from `chipLabels`), `max-selected` (the `maxSelectedText` summary), `error` or `open` (draws the menu).',
-    ],
-    preview: { layout: 'grid', min: 360, height: 310, stories: ['Default', 'Selection', 'Max Selected', 'Error'] },
-  },
-  'rais-dropdown-searchable': {
-    summary: 'A type-ahead single-select: typing filters the two-line results, arrows move the focus ring, Enter commits, the X clears.',
-    example: '<DropdownSearchable label="Agency" options={agencies} onValueChange={(name) => setAgency(name)} />',
-    notes: [
-      '`state` forces the look for mockups: `default`, `open` (full list), `active` (typing, pass `query`), `selection` (pass `value`) or `error`. Left alone, the field opens, filters and commits on its own.',
-      'It filters `options` by name and detail; set `loading` while a remote search runs. The caret toggles the list and the X clears (`onCleared`).',
-      'It fills its container: wrap it to size it (the stories use 491px).',
-    ],
-    preview: { layout: 'grid', min: 500, height: 520, stories: ['Default', 'Active', 'Selection', 'Error'] },
+    preview: { layout: 'row', height: 420, stories: ['Single Default', 'Single Filtered', 'Multi Default', 'Multi With Footer'] },
   },
   'rais-dropdown': {
-    summary: 'The standard select field: a label, wrapping instructions, focus, error and open states, and a keyboard-driven options menu.',
+    summary: 'The one select field: single or multi select, optionally searchable by typing in the field, with a label, wrapping instructions, focus, error, disabled and open states, and a keyboard-driven menu.',
     example: '<Dropdown label="Division" options={["All", "East", "West"]} value="All" onValueChange={(v) => setDivision(v)} />',
     notes: [
+      'It replaces the former `DropdownMultiselect` and `DropdownSearchable`. `selection="multi"` holds several `values` shown as chips (`onValuesChange`); when the chips do not fit on one line it shows "N items selected".',
+      '`searchable` lets the user type in the field itself to filter the menu by label and detail; set `loading` while a remote search runs and read the text from `onQueryChange`. The X clears the typed text, then the value.',
+      '`showSelectAll` adds Select All / Clear to a multi menu; `showFooter` adds Cancel / Apply, and the selection then only changes on Apply. Without the footer each check applies at once.',
       'It fills its container, so it lines up with the text fields beside it: wrap it to size it (the stories use 350px). `instructions` shows `instructionsText`, which wraps.',
-      'Clicking or pressing Space / Enter / Down opens the menu; arrows move the keyboard-active row without changing the value, Enter commits (`onValueChange`), Escape closes. The menu stops at `maxVisibleRows` (8) and scrolls.',
-      '`state` forces the look for mockups: `open` draws the menu, `filled` shows `value`, `focus` and `error` the borders.',
+      'Clicking or pressing Space / Enter / Down opens the menu; arrows move the keyboard-active row without changing the value, Enter commits (multi: toggles), Escape closes. The menu stops at `maxVisibleRows` (8) and scrolls.',
+      '`state` forces the look for mockups: `open` and `typing` (with `query`) draw the menu, `filled-overflow` shows the count, `focus`, `error` and `disabled` the borders.',
       'For the compact pill filters above tables use `PageFilterDropdown`.',
     ],
-    preview: { layout: 'grid', min: 360, height: 600, stories: ['Default', 'Filled', 'On Focus', 'Error', 'Open'] },
+    preview: { layout: 'grid', min: 360, height: 600, stories: ['Default', 'Filled', 'Searchable Typing', 'Multi Filled', 'Multi With Apply'] },
   },
   'rais-ellipse-button': {
     summary: 'A square icon-only button with a horizontal ellipsis, for row-level "more actions" in tables and lists.',
@@ -409,19 +373,19 @@ export const COMPONENTS = {
   },
   'rais-search-bar': {
     summary: 'A 40px search input with an optional label and instructions line.',
-    example: '<SearchBar label="" instructions={false} state="empty" />',
+    example: '<SearchBar label="" instructions={false} state="default" />',
     notes: [
       '`label=""` (or `label={false}`) hides the label, as in the toolbar above each Insured Payments table.',
-      '`state` is the look: `empty`, `mouse-enter` or `entered` (with `value`).',
+      '`state` is the look: `default`, `focus` or `filled` (with `value`).',
     ],
-    preview: { layout: 'grid', min: 360, height: 290, stories: ['Empty', 'Entered', 'Mouse Enter', 'No Label'] },
+    preview: { layout: 'grid', min: 360, height: 290, stories: ['Default', 'Filled', 'Focus', 'No Label'] },
   },
   'rais-selection-label': {
     summary: 'A removable selection chip — squared for multiselect dropdowns, rounded for filter bars.',
     example: '<SelectionLabel label="Johnson, Olivia" shape="rounded" />',
     notes: [
       '`shape` is the Angular input named `style`, renamed so `style` stays the inline style; `styleVariant` works too.',
-      'The X has no event of its own: remove the chip from your state in `onClick`.',
+      'The X emits `onRemoved`: remove the chip from your state there. `showIcon={false}` hides the X.',
     ],
     preview: { layout: 'row', height: 100, stories: ['Squared', 'Rounded'] },
   },
@@ -517,7 +481,7 @@ export const COMPONENTS = {
       layout: 'grid',
       min: 360,
       height: 470,
-      stories: ['Default', 'Filled', 'On Focus', 'Error', 'Disabled', 'Multi Line'],
+      stories: ['Default', 'Filled', 'Focus', 'Error', 'Disabled', 'Multi Line'],
     },
   },
   'rais-toggle': {

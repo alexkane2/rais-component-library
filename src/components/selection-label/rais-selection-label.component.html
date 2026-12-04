@@ -4,5 +4,5 @@
   [class.rais-sel-label--rounded]="style === 'rounded'"
 >
   {{ label }}
-  <span class="rais-sel-label__icon" aria-hidden="true"></span>
+  <span *ngIf="showIcon" class="rais-sel-label__icon" aria-hidden="true" (click)="onRemove($event)"></span>
 </span>
