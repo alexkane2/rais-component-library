@@ -87,8 +87,22 @@ function evaluate(node, scope, stories = new Map()) {
     if (node.text === 'undefined') return undefined;
     return scope.has(node.text) ? evaluate(scope.get(node.text), scope, stories) : NOT_LITERAL;
   }
+  // `new Date(y, m, d)` with literal numbers → an ISO date string (the components take Date or ISO).
+  if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'Date' && node.arguments?.length >= 3) {
+    const n = node.arguments.map((a) => evaluate(a, scope, stories));
+    if (n.every((x) => typeof x === 'number')) return `${n[0]}-${String(n[1] + 1).padStart(2, '0')}-${String(n[2]).padStart(2, '0')}`;
+  }
+  // `CONST.slice(a, b)` on a literal array.
+  if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'slice') {
+    const arr = evaluate(node.expression.expression, scope, stories);
+    const args = node.arguments.map((a) => evaluate(a, scope, stories));
+    if (Array.isArray(arr) && args.every((x) => typeof x === 'number')) return arr.slice(...args);
+  }
   if (ts.isArrayLiteralExpression(node)) {
-    const items = node.elements.map((e) => evaluate(e, scope, stories));
+    const items = node.elements.flatMap((e) => {
+      if (ts.isSpreadElement(e)) { const v = evaluate(e.expression, scope, stories); return Array.isArray(v) ? v : [NOT_LITERAL]; } // `[...CONST]`
+      return [evaluate(e, scope, stories)];
+    });
     return items.includes(NOT_LITERAL) ? NOT_LITERAL : items;
   }
   if (ts.isObjectLiteralExpression(node)) {
