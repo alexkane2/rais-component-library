@@ -141,7 +141,7 @@ export const AllVariants: Story = {
 export const DataTable: Story = {
   name: 'Data Table',
   render: () => ({
-    props: { columns: REPORT_COLUMNS, rows: REPORTS, widths: {}, selected: [] },
+    props: { columns: REPORT_COLUMNS, rows: REPORTS, widths: {}, selectedRows: [] },
     template: `
       <div style="padding:32px;background:#F0F2F5;">
         <rais-table
@@ -152,11 +152,11 @@ export const DataTable: Story = {
           [paginated]="true"
           [pageSize]="25"
           [(columnWidths)]="widths"
-          [(selectedKeys)]="selected"
+          [(selectedKeys)]="selectedRows"
         >${DATA_TABLE_TEMPLATES}</rais-table>
         <p style="font:14px/1.4 'Figtree',sans-serif;color:#606060;margin:16px 0 0;">
           Drag a column edge to resize it, or double-click the edge to fit the column.
-          Saved widths: {{ widths | json }} · Selected rows: {{ selected.length }}
+          Saved widths: {{ widths | json }} · Selected rows: {{ selectedRows.length }}
         </p>
       </div>
     `,
