@@ -28,6 +28,7 @@ import { RaisMemberCentralFooterComponent } from './components/member-central-fo
 import { RaisMemberCentralHeaderComponent } from './components/member-central-header/rais-member-central-header.component';
 import { RaisModalComponent } from './components/modal/rais-modal.component';
 import { RaisPageFilterDropdownComponent } from './components/page-filter-dropdown/rais-page-filter-dropdown.component';
+import { RaisPageFilterDropdownMenuComponent } from './components/page-filter-dropdown-menu/rais-page-filter-dropdown-menu.component';
 import { RaisPageFilterSearchbarComponent } from './components/page-filter-searchbar/rais-page-filter-searchbar.component';
 import { RaisRadioOrCheckboxComponent } from './components/radio-or-checkbox/rais-radio-or-checkbox.component';
 import { RaisSearchBarComponent } from './components/search-bar/rais-search-bar.component';
@@ -69,6 +70,7 @@ defineRaisElements([
   ['rais-member-central-header', RaisMemberCentralHeaderComponent],
   ['rais-modal', RaisModalComponent],
   ['rais-page-filter-dropdown', RaisPageFilterDropdownComponent],
+  ['rais-page-filter-dropdown-menu', RaisPageFilterDropdownMenuComponent],
   ['rais-page-filter-searchbar', RaisPageFilterSearchbarComponent],
   ['rais-radio-or-checkbox', RaisRadioOrCheckboxComponent],
   ['rais-search-bar', RaisSearchBarComponent],

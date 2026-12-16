@@ -93,3 +93,308 @@
     }
   }
 }
+
+// ══════════════════════════════════════════════════════════════════
+// DATA MODE (`columns` + `rows`)
+// Tokens (inlined from src/index.css):
+//   --color-bg-hover        #FBFBFB   hovered row
+//   --color-bg-selected     #EDF6FC   selected row
+//   --color-border-focus    #007CBD   focus rings, active resize edge
+//   --primitive-cool-gray-100 #F0F2F5 scrollbar track
+//   --color-text-disabled   #8D9091   scrollbar thumb
+//   --color-text-secondary  #606060   empty-state message
+// ══════════════════════════════════════════════════════════════════
+.rais-table--data {
+  position: relative;
+  max-width: none;
+  // Not clipped: the pinned scrollbar is position: sticky against the page.
+  overflow: visible;
+
+  .rais-table__scroller {
+    box-sizing: border-box;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-radius: 4px 4px 0 0;
+
+    &:focus-visible {
+      outline: 2px solid #007CBD;
+      outline-offset: 2px;
+    }
+
+    // The pinned scrollbar below stands in for this element's own bar.
+    &--proxied {
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    // maxHeight: rows scroll inside the table, under a fixed header.
+    &--fixed-height {
+      overflow-y: auto;
+
+      .rais-table__row--header {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+      }
+    }
+  }
+
+  .rais-table__grid {
+    display: grid;
+    width: max-content;
+    min-width: 100%;
+    align-content: start;
+  }
+
+  // Every row shares the grid's column tracks.
+  .rais-table__row {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
+
+  .rais-table__hcell,
+  .rais-table__cell {
+    position: relative;
+    display: flex;
+    min-width: 0;
+  }
+
+  .rais-table__hcell {
+    &--sticky-start,
+    &--sticky-end {
+      position: sticky;
+      z-index: 3;
+    }
+
+    &--resizing {
+      z-index: 5;
+    }
+  }
+
+  .rais-table__cell {
+    &--sticky-start,
+    &--sticky-end {
+      position: sticky;
+      z-index: 2;
+    }
+  }
+
+  // A soft edge where the pinned columns meet the scrolling ones.
+  &.rais-table--overflow {
+    .rais-table__hcell--sticky-edge::after,
+    .rais-table__cell--sticky-edge::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      pointer-events: none;
+    }
+
+    .rais-table__hcell--sticky-start.rais-table__hcell--sticky-edge::after,
+    .rais-table__cell--sticky-start.rais-table__cell--sticky-edge::after {
+      right: -8px;
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0));
+    }
+
+    .rais-table__hcell--sticky-end.rais-table__hcell--sticky-edge::after,
+    .rais-table__cell--sticky-end.rais-table__cell--sticky-edge::after {
+      left: -8px;
+      background: linear-gradient(to left, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0));
+    }
+  }
+
+  // Row states tint the cells through the cell's background variable.
+  &.rais-table--row-hover .rais-table__row:not(.rais-table__row--header):hover {
+    --rais-table-cell-bg: #FBFBFB;
+  }
+
+  .rais-table__row--selected,
+  &.rais-table--row-hover .rais-table__row--selected:hover {
+    --rais-table-cell-bg: #EDF6FC;
+  }
+
+  .rais-table__custom-header {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 8px 16px;
+    background: #4D586A;
+    border: 1px solid #CCCCCC;
+    font-family: 'Figtree', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: 0.36px;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  // ── Resize handle: an 8px grab strip just inside the column edge ──
+  .rais-table__resize-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 8px;
+    z-index: 2;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+
+    // The visible line, on the edge itself
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 3px;
+      background: transparent;
+    }
+
+    // A column pinned to the end is resized from its leading edge
+    &--start {
+      right: auto;
+      left: 0;
+
+      &::after {
+        right: auto;
+        left: 0;
+      }
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+      background: #007CBD;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #FFFFFF;
+      outline-offset: -2px;
+    }
+  }
+
+  .rais-table__hcell--resizing .rais-table__resize-handle::after {
+    background: #007CBD;
+  }
+
+  &.rais-table--resizing {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  // ── Empty state ──
+  .rais-table__empty {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 168px;
+    padding: 32px 16px;
+    background: #FFFFFF;
+    border: 1px solid #CCCCCC;
+    border-top: none;
+    font-family: 'Figtree', sans-serif;
+    text-align: center;
+  }
+
+  .rais-table__empty-title {
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #454545;
+  }
+
+  .rais-table__empty-message {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 1.4;
+    letter-spacing: 0.14px;
+    color: #606060;
+  }
+
+  // ── Pinned horizontal scrollbar ──
+  // Sticks to the bottom of the window while any part of the table is in
+  // view, so the user never has to scroll to the last row to scroll sideways.
+  .rais-table__hscroll {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    box-sizing: border-box;
+    width: 100%;
+    height: 14px;
+    overflow-x: scroll;
+    overflow-y: hidden;
+    background: #FFFFFF;
+    border-top: 1px solid #CCCCCC;
+
+    &--hidden {
+      display: none;
+    }
+
+    &::-webkit-scrollbar {
+      height: 12px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #F0F2F5;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #8D9091;
+      border: 2px solid #F0F2F5;
+      border-radius: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background: #606060;
+    }
+
+    // Firefox has no ::-webkit-scrollbar; use the standard properties there.
+    @supports (-moz-appearance: none) {
+      scrollbar-width: thin;
+      scrollbar-color: #8D9091 #F0F2F5;
+    }
+  }
+
+  .rais-table__hscroll-spacer {
+    height: 1px;
+  }
+
+  // ── Resize hint ──
+  .rais-table__tip {
+    position: fixed;
+    z-index: 1000;
+    display: block;
+    transform: translateX(-50%);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .rais-table__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}

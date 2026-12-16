@@ -1,0 +1,90 @@
+<div class="rais-pf-menu">
+  <!-- Multi: Select All / Clear -->
+  <div *ngIf="isMulti && showSelectAll" class="rais-pf-menu__header">
+    <div class="rais-pf-menu__bulk">
+      <rais-button label="Select All" variant="secondary" size="small" (click)="selectAll()"></rais-button>
+      <rais-button label="Clear" variant="secondary" size="small" (click)="clearAll()"></rais-button>
+    </div>
+    <div class="rais-pf-menu__divider"></div>
+  </div>
+
+  <!-- Search -->
+  <div class="rais-pf-menu__search">
+    <input
+      #search
+      class="rais-pf-menu__search-input"
+      type="text"
+      role="combobox"
+      aria-autocomplete="list"
+      [attr.aria-expanded]="true"
+      [attr.aria-controls]="listboxId"
+      [attr.aria-activedescendant]="activeOptionId"
+      [attr.aria-label]="'Search ' + ariaLabel"
+      [placeholder]="searchPlaceholder"
+      [value]="query"
+      (input)="onSearchInput($any($event.target).value)"
+      (keydown)="onSearchKeydown($event)"
+    />
+    <button
+      *ngIf="hasQuery"
+      type="button"
+      class="rais-pf-menu__search-clear"
+      aria-label="Clear search"
+      (click)="clearSearch()"
+    >
+      <img src="assets/boxicons/bxs-x-circle.svg" width="16" height="16" alt="" />
+    </button>
+    <img *ngIf="!hasQuery" class="rais-pf-menu__search-icon" src="assets/boxicons/bx-search.svg" width="16" height="16" alt="" />
+  </div>
+
+  <!-- Options -->
+  <div
+    *ngIf="!noResults"
+    #viewport
+    class="rais-pf-menu__viewport"
+    role="listbox"
+    [id]="listboxId"
+    [attr.aria-label]="ariaLabel"
+    [attr.aria-multiselectable]="isMulti"
+    [style.max-height]="maxHeight"
+  >
+    <div class="rais-pf-menu__options">
+      <div
+        *ngFor="let o of visible; let row = index; trackBy: trackRow"
+        class="rais-pf-menu__option"
+        role="option"
+        [id]="optionId(row)"
+        [attr.data-rais-row]="row"
+        [attr.aria-selected]="isChecked(o.index)"
+        [class.rais-pf-menu__option--multi]="isMulti"
+        [class.rais-pf-menu__option--active]="row === activeRow"
+        [class.rais-pf-menu__option--selected]="!isMulti && isChecked(o.index)"
+        (click)="choose(o.index)"
+      >
+        <rais-radio-or-checkbox
+          *ngIf="isMulti"
+          type="checkbox"
+          size="large"
+          [label]="o.label"
+          [state]="isChecked(o.index) ? 'selected' : 'unselected'"
+        ></rais-radio-or-checkbox>
+        <ng-container *ngIf="!isMulti">{{ o.label }}</ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- No results -->
+  <div *ngIf="noResults" class="rais-pf-menu__message" role="status">
+    <div class="rais-pf-menu__message-title">{{ noResultsText }}</div>
+    <div class="rais-pf-menu__message-hint">{{ noResultsHint }}</div>
+  </div>
+
+  <!-- Cancel / Apply -->
+  <div *ngIf="showFooter" class="rais-pf-menu__footer">
+    <div class="rais-pf-menu__divider"></div>
+    <div class="rais-pf-menu__actions">
+      <rais-button label="Cancel" variant="secondary" size="small" (click)="cancel()"></rais-button>
+      <rais-button label="Apply" variant="primary" size="small" (click)="apply()"></rais-button>
+    </div>
+  </div>
+</div>
