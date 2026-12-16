@@ -2,12 +2,26 @@
   <rais-table-header
     [variant]="headerVariant"
     [columnName]="columnName"
-    [sortable]="true"
+    [sortable]="sortable"
+    [sortDirection]="sortDirection"
+    [interactive]="interactive"
+    [checked]="allChecked"
+    (sort)="sort.emit()"
+    (checkedChange)="toggleAll.emit($event)"
   ></rais-table-header>
 
   <rais-table-cell
-    *ngFor="let cell of cells"
-    [variant]="cellVariant"
+    *ngFor="let cell of cells; let i = index"
+    [variant]="cellTemplate && cellVariant === 'default' ? 'custom' : cellVariant"
     [content]="cell"
-  ></rais-table-cell>
+    [checked]="checkedRows.includes(i)"
+    [interactive]="interactive"
+    (checkedChange)="toggleRow.emit(i)"
+  >
+    <ng-container
+      *ngIf="cellTemplate && cellVariant === 'default'"
+      [ngTemplateOutlet]="cellTemplate"
+      [ngTemplateOutletContext]="{ $implicit: cell, value: cell, rowIndex: i }"
+    ></ng-container>
+  </rais-table-cell>
 </div>

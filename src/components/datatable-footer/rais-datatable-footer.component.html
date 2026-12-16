@@ -5,12 +5,12 @@
   <!-- Paginator row -->
   <div class="rais-dt-footer__paginator" role="navigation" aria-label="Pagination">
     <!-- Jump-to-first -->
-    <button type="button" class="rais-dt-footer__nav" aria-label="First page">
+    <button type="button" class="rais-dt-footer__nav" aria-label="First page" [attr.aria-disabled]="currentPage <= 1" (click)="goToPage(1)">
       <span class="rais-dt-footer__icon rais-dt-footer__icon--double-left"></span>
     </button>
 
     <!-- Previous page -->
-    <button type="button" class="rais-dt-footer__nav" aria-label="Previous page">
+    <button type="button" class="rais-dt-footer__nav" aria-label="Previous page" [attr.aria-disabled]="currentPage <= 1" (click)="goToPage(currentPage - 1)">
       <span class="rais-dt-footer__icon rais-dt-footer__icon--left"></span>
     </button>
 
@@ -21,15 +21,17 @@
       class="rais-dt-footer__page"
       [class.rais-dt-footer__page--current]="p === currentPage"
       [attr.aria-current]="p === currentPage ? 'page' : null"
+      [attr.aria-label]="'Page ' + p"
+      (click)="goToPage(p)"
     >{{ p }}</button>
 
     <!-- Next page -->
-    <button type="button" class="rais-dt-footer__nav" aria-label="Next page">
+    <button type="button" class="rais-dt-footer__nav" aria-label="Next page" [attr.aria-disabled]="currentPage >= totalPages" (click)="goToPage(currentPage + 1)">
       <span class="rais-dt-footer__icon rais-dt-footer__icon--right"></span>
     </button>
 
     <!-- Jump-to-last -->
-    <button type="button" class="rais-dt-footer__nav" aria-label="Last page">
+    <button type="button" class="rais-dt-footer__nav" aria-label="Last page" [attr.aria-disabled]="currentPage >= totalPages" (click)="goToPage(totalPages)">
       <span class="rais-dt-footer__icon rais-dt-footer__icon--double-right"></span>
     </button>
 

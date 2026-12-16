@@ -12,6 +12,13 @@
   display: inline-block;
 }
 
+// Fluid host: the header fills whatever its parent gives it (used by rais-table).
+:host(.rais-table-header-host--fluid) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
 .rais-table-header {
   box-sizing: border-box;
   display: flex;
@@ -26,6 +33,42 @@
 
   &--default {
     justify-content: space-between;
+  }
+
+  // Fluid: fill the parent's width, so a column can be resized freely
+  &--fluid {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+  }
+
+  &--align-center .rais-table-header__label {
+    text-align: center;
+    flex: 1 1 auto;
+  }
+
+  &--align-end .rais-table-header__label {
+    text-align: right;
+    flex: 1 1 auto;
+  }
+
+  // Interactive sorting: the label and icon sit inside one full-size button
+  &__sort-button {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid #FFFFFF;
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
   }
 
   &__label {
@@ -48,6 +91,17 @@
     background-color: #FFFFFF;
     -webkit-mask: url('/assets/sort-alt.svg') no-repeat center / contain;
             mask: url('/assets/sort-alt.svg') no-repeat center / contain;
+
+    // Sorted: a single caret shows the direction
+    &--asc {
+      -webkit-mask-image: url('/assets/boxicons/bx-caret-up.svg');
+              mask-image: url('/assets/boxicons/bx-caret-up.svg');
+    }
+
+    &--desc {
+      -webkit-mask-image: url('/assets/boxicons/bx-caret-down.svg');
+              mask-image: url('/assets/boxicons/bx-caret-down.svg');
+    }
   }
 
   // Skeleton variant
@@ -96,6 +150,32 @@
       border: solid #FFFFFF;
       border-width: 0 1.5px 1.5px 0;
       transform: rotate(45deg);
+    }
+
+    // Some rows selected: a dash instead of the tick
+    &--indeterminate {
+      background: #007CBD;
+      border-color: #007CBD;
+      position: relative;
+    }
+
+    &--indeterminate::after {
+      content: '';
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      top: 5px;
+      height: 1.5px;
+      background: #FFFFFF;
+    }
+
+    &--interactive {
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid #FFFFFF;
+        outline-offset: 2px;
+      }
     }
   }
 }

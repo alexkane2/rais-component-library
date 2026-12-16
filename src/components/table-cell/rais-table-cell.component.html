@@ -1,12 +1,20 @@
 <div
   class="rais-table-cell"
   [class.rais-table-cell--default]="variant === 'default'"
+  [class.rais-table-cell--custom]="variant === 'custom'"
   [class.rais-table-cell--input-field-selector]="variant === 'input-field-selector'"
   [class.rais-table-cell--skeleton-loader]="variant === 'skeleton-loader'"
   [class.rais-table-cell--checkbox]="variant === 'checkbox'"
+  [class.rais-table-cell--fluid]="fluid"
+  [class.rais-table-cell--clip]="clip"
+  [class.rais-table-cell--align-center]="align === 'center'"
+  [class.rais-table-cell--align-end]="align === 'end'"
 >
   <!-- Default: plain text -->
   <span *ngIf="variant === 'default'" class="rais-table-cell__text">{{ content }}</span>
+
+  <!-- Custom: caller-provided content (read-only or editable) -->
+  <div *ngIf="variant === 'custom'" class="rais-table-cell__content"><ng-content></ng-content></div>
 
   <!-- Input field selector: inline dropdown -->
   <div *ngIf="variant === 'input-field-selector'" class="rais-table-cell__select">
@@ -22,7 +30,13 @@
     *ngIf="variant === 'checkbox'"
     class="rais-table-cell__checkbox"
     [class.rais-table-cell__checkbox--checked]="checked"
+    [class.rais-table-cell__checkbox--interactive]="interactive"
     role="checkbox"
     [attr.aria-checked]="checked"
+    [attr.aria-label]="ariaLabel || null"
+    [attr.tabindex]="interactive ? 0 : null"
+    (click)="toggleChecked($event)"
+    (keydown.space)="toggleChecked($event)"
+    (keydown.enter)="toggleChecked($event)"
   ></span>
 </div>

@@ -25,6 +25,10 @@ import { CommonModule } from '@angular/common';
  *     [totalPages]="10"
  *     [(pageSize)]="rowsPerPage"
  *   ></rais-datatable-footer>
+ *
+ * The arrows and page numbers emit `pageChange` (and `currentPageChange`, so
+ * `[(currentPage)]` works):
+ *   <rais-datatable-footer [(currentPage)]="page" [totalPages]="pages"></rais-datatable-footer>
  */
 @Component({
   selector: 'rais-datatable-footer',
@@ -49,6 +53,10 @@ export class RaisDatatableFooterComponent implements OnChanges {
 
   /** Emits the new rows-per-page value when one is picked from the dropdown. */
   @Output() pageSizeChange = new EventEmitter<number>();
+  /** Emits the page (1-based) the user asked for with an arrow or a page number. */
+  @Output() pageChange = new EventEmitter<number>();
+  /** Same value as `pageChange`; lets a page bind `[(currentPage)]`. */
+  @Output() currentPageChange = new EventEmitter<number>();
 
   /** Calculated page numbers (1-based) visible in the row. */
   visiblePages: number[] = [];
@@ -58,6 +66,16 @@ export class RaisDatatableFooterComponent implements OnChanges {
   @ViewChild('pageSizeTrigger') private pageSizeTrigger?: ElementRef<HTMLButtonElement>;
 
   constructor(private host: ElementRef<HTMLElement>) {}
+
+  /** Go to a page (clamped to 1…totalPages) and tell the consumer. */
+  goToPage(page: number): void {
+    const target = Math.min(Math.max(1, Math.round(page)), Math.max(1, this.totalPages));
+    if (target === this.currentPage) return;
+    this.currentPage = target;
+    this.recomputePages();
+    this.pageChange.emit(target);
+    this.currentPageChange.emit(target);
+  }
 
   togglePageSizeMenu(): void {
     this.pageSizeMenuOpen = !this.pageSizeMenuOpen;

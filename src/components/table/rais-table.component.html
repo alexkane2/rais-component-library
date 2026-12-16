@@ -1,32 +1,268 @@
+<!-- ═══════════════════════════ DATA MODE ═══════════════════════════ -->
 <div
-  class="rais-table"
-  [class.rais-table--default]="variant === 'default'"
-  [class.rais-table--loading]="variant === 'loading'"
-  [class.rais-table--pagination-footer]="variant === 'pagination-footer'"
+  *ngIf="dataMode; else placeholder"
+  class="rais-table rais-table--data"
+  [class.rais-table--resizing]="resizingKey !== null"
+  [class.rais-table--overflow]="hasOverflow"
+  [class.rais-table--row-hover]="rowHover"
 >
-  <!-- Default & Pagination-footer: use RaisTableColumn for each column -->
-  <div *ngIf="variant !== 'loading'" class="rais-table__columns">
-    <rais-table-column
-      *ngFor="let name of columns"
-      variant="default"
-      [columnName]="name"
-      [cellCount]="rowCount"
-    ></rais-table-column>
-  </div>
+  <!-- Scrolling area: sideways always, vertically when maxHeight is set -->
+  <div
+    #scroller
+    class="rais-table__scroller"
+    [class.rais-table__scroller--proxied]="useProxy"
+    [class.rais-table__scroller--fixed-height]="maxHeightCss !== null"
+    [style.max-height]="maxHeightCss"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="ariaLabel + ', scrollable'"
+  >
+    <div
+      #grid
+      class="rais-table__grid"
+      role="table"
+      [attr.aria-label]="ariaLabel"
+      [attr.aria-busy]="isLoading ? 'true' : null"
+      [style.grid-template-columns]="gridTemplate"
+      [style.min-width]="minWidthCss"
+    >
+      <!-- Header row -->
+      <div class="rais-table__row rais-table__row--header" role="row">
+        <div
+          *ngFor="let col of cols; trackBy: trackCol"
+          class="rais-table__hcell"
+          role="columnheader"
+          [attr.aria-sort]="col.ariaSort"
+          [attr.data-rais-col]="col.key"
+          [class.rais-table__hcell--sticky-start]="col.sticky === 'start'"
+          [class.rais-table__hcell--sticky-end]="col.sticky === 'end'"
+          [class.rais-table__hcell--sticky-edge]="col.stickyEdge"
+          [class.rais-table__hcell--resizing]="resizingKey === col.key"
+          [style.left.px]="col.sticky === 'start' ? col.stickyOffset : null"
+          [style.right.px]="col.sticky === 'end' ? col.stickyOffset : null"
+        >
+          <rais-table-header
+            *ngIf="col.isCheckbox"
+            variant="checkbox"
+            [fluid]="true"
+            [interactive]="true"
+            [checked]="allSelected"
+            [indeterminate]="someSelected"
+            [ariaLabel]="col.def.header || 'Select all rows'"
+            (checkedChange)="toggleAll()"
+          ></rais-table-header>
 
-  <!-- Loading: skeleton header + skeleton cells stacked per column -->
-  <div *ngIf="variant === 'loading'" class="rais-table__columns">
-    <div *ngFor="let name of columns" class="rais-table__loading-column">
-      <rais-table-header variant="skeleton-loader"></rais-table-header>
-      <rais-table-cell *ngFor="let _ of rows" variant="skeleton-loader"></rais-table-cell>
+          <ng-container *ngIf="!col.isCheckbox">
+            <div *ngIf="col.headerTemplate; else standardHeader" class="rais-table__custom-header">
+              <ng-container
+                [ngTemplateOutlet]="col.headerTemplate"
+                [ngTemplateOutletContext]="col.headerContext"
+              ></ng-container>
+            </div>
+            <ng-template #standardHeader>
+              <rais-table-header
+                variant="default"
+                [fluid]="true"
+                [columnName]="col.def.header"
+                [sortable]="col.sortable"
+                [interactive]="col.sortable"
+                [sortDirection]="col.sortDirection"
+                [align]="col.def.align || 'start'"
+                (sort)="toggleSort(col)"
+              ></rais-table-header>
+            </ng-template>
+          </ng-container>
+
+          <!-- Resize handle on the column edge -->
+          <span
+            *ngIf="col.resizable"
+            class="rais-table__resize-handle"
+            [class.rais-table__resize-handle--start]="col.sticky === 'end'"
+            role="separator"
+            aria-orientation="vertical"
+            tabindex="0"
+            [attr.aria-label]="'Resize ' + col.def.header + ' column'"
+            [attr.aria-describedby]="hintId"
+            [attr.aria-valuenow]="col.width"
+            [attr.aria-valuemin]="col.minWidth"
+            [attr.aria-valuemax]="col.maxWidth"
+            [attr.aria-valuetext]="col.width + ' pixels wide'"
+            (pointerdown)="onResizeStart($event, col)"
+            (pointermove)="onResizeMove($event, col)"
+            (pointerup)="onResizeEnd($event, col)"
+            (pointercancel)="onResizeEnd($event, col)"
+            (dblclick)="fitColumn(col)"
+            (keydown)="onResizeKey($event, col)"
+            (click)="$event.stopPropagation()"
+            (mouseenter)="showTip($event)"
+            (mouseleave)="hideTip()"
+            (focus)="showTip($event)"
+            (blur)="hideTip()"
+          ></span>
+        </div>
+      </div>
+
+      <!-- Loading: skeleton rows -->
+      <ng-container *ngIf="isLoading">
+        <div
+          *ngFor="let i of skeletonRows; trackBy: trackIndex"
+          class="rais-table__row"
+          role="row"
+          aria-hidden="true"
+        >
+          <div
+            *ngFor="let col of cols; trackBy: trackCol"
+            class="rais-table__cell"
+            [attr.data-rais-col]="col.key"
+            [class.rais-table__cell--sticky-start]="col.sticky === 'start'"
+            [class.rais-table__cell--sticky-end]="col.sticky === 'end'"
+            [class.rais-table__cell--sticky-edge]="col.stickyEdge"
+            [style.left.px]="col.sticky === 'start' ? col.stickyOffset : null"
+            [style.right.px]="col.sticky === 'end' ? col.stickyOffset : null"
+          >
+            <rais-table-cell variant="skeleton-loader" [fluid]="true"></rais-table-cell>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Data rows -->
+      <ng-container *ngIf="!isLoading">
+        <div
+          *ngFor="let row of viewRows; trackBy: trackRow"
+          class="rais-table__row"
+          [class.rais-table__row--selected]="isSelected(row)"
+          role="row"
+          [attr.aria-selected]="isSelected(row) ? 'true' : null"
+        >
+          <div
+            *ngFor="let col of cols; trackBy: trackCol; let c = index"
+            class="rais-table__cell"
+            role="cell"
+            [attr.data-rais-col]="col.key"
+            [class.rais-table__cell--sticky-start]="col.sticky === 'start'"
+            [class.rais-table__cell--sticky-end]="col.sticky === 'end'"
+            [class.rais-table__cell--sticky-edge]="col.stickyEdge"
+            [style.left.px]="col.sticky === 'start' ? col.stickyOffset : null"
+            [style.right.px]="col.sticky === 'end' ? col.stickyOffset : null"
+          >
+            <rais-table-cell
+              *ngIf="col.isCheckbox"
+              variant="checkbox"
+              [fluid]="true"
+              [interactive]="true"
+              [checked]="isSelected(row)"
+              [ariaLabel]="'Select row ' + (row.index + 1)"
+              (checkedChange)="toggleRow(row)"
+            ></rais-table-cell>
+
+            <ng-container *ngIf="!col.isCheckbox">
+              <rais-table-cell
+                *ngIf="col.cellTemplate; else textCell"
+                variant="custom"
+                [fluid]="true"
+                [clip]="!col.def.overflowVisible"
+                [align]="col.def.align || 'start'"
+              >
+                <ng-container
+                  [ngTemplateOutlet]="col.cellTemplate"
+                  [ngTemplateOutletContext]="row.cells[c].context"
+                ></ng-container>
+              </rais-table-cell>
+              <ng-template #textCell>
+                <rais-table-cell
+                  variant="default"
+                  [fluid]="true"
+                  [clip]="!col.def.overflowVisible"
+                  [align]="col.def.align || 'start'"
+                  [content]="row.cells[c].text"
+                ></rais-table-cell>
+              </ng-template>
+            </ng-container>
+          </div>
+        </div>
+      </ng-container>
     </div>
   </div>
 
-  <!-- Pagination footer (real DatatableFooter component) -->
+  <!-- Empty state -->
+  <div *ngIf="isEmpty" class="rais-table__empty" role="status">
+    <ng-container *ngIf="emptyDef; else standardEmpty" [ngTemplateOutlet]="emptyDef.template"></ng-container>
+    <ng-template #standardEmpty>
+      <span class="rais-table__empty-title">{{ emptyTitle }}</span>
+      <span *ngIf="emptyMessage" class="rais-table__empty-message">{{ emptyMessage }}</span>
+    </ng-template>
+  </div>
+
+  <!-- Horizontal scrollbar pinned to the bottom of the window -->
+  <div
+    *ngIf="useProxy"
+    #hscroll
+    class="rais-table__hscroll"
+    [class.rais-table__hscroll--hidden]="!hasOverflow"
+    aria-hidden="true"
+  >
+    <div class="rais-table__hscroll-spacer" [style.width.px]="spacerWidth"></div>
+  </div>
+
   <rais-datatable-footer
-    *ngIf="variant === 'pagination-footer'"
-    [currentPage]="currentPage"
-    [totalPages]="totalPages"
-    [pageSize]="pageSize"
+    *ngIf="showFooter"
+    [currentPage]="page"
+    [totalPages]="resolvedTotalPages"
+    [pageSize]="size"
+    [pageSizeOptions]="pageSizeOptions"
+    [showScrollbar]="false"
+    (pageChange)="onPage($event)"
+    (pageSizeChange)="onPageSize($event)"
   ></rais-datatable-footer>
+
+  <!-- Resize guidance: read by screen readers, shown as a tooltip on hover and focus -->
+  <span class="rais-table__sr-only" [id]="hintId">
+    {{ resizeHint }} With the keyboard, press the Left or Right Arrow key to resize and Enter to fit.
+  </span>
+  <rais-tooltip
+    *ngIf="tip"
+    class="rais-table__tip"
+    size="small"
+    caretPosition="top"
+    [label]="resizeHint"
+    [style.left.px]="tip.x"
+    [style.top.px]="tip.y"
+    aria-hidden="true"
+  ></rais-tooltip>
 </div>
+
+<!-- ═════════════════════════ PLACEHOLDER MODE ═════════════════════════ -->
+<ng-template #placeholder>
+  <div
+    class="rais-table"
+    [class.rais-table--default]="variant === 'default'"
+    [class.rais-table--loading]="variant === 'loading'"
+    [class.rais-table--pagination-footer]="variant === 'pagination-footer'"
+  >
+    <!-- Default & Pagination-footer: use RaisTableColumn for each column -->
+    <div *ngIf="variant !== 'loading'" class="rais-table__columns">
+      <rais-table-column
+        *ngFor="let name of placeholderColumns"
+        variant="default"
+        [columnName]="name"
+        [cellCount]="rowCount"
+      ></rais-table-column>
+    </div>
+
+    <!-- Loading: skeleton header + skeleton cells stacked per column -->
+    <div *ngIf="variant === 'loading'" class="rais-table__columns">
+      <div *ngFor="let name of placeholderColumns" class="rais-table__loading-column">
+        <rais-table-header variant="skeleton-loader"></rais-table-header>
+        <rais-table-cell *ngFor="let _ of placeholderRows" variant="skeleton-loader"></rais-table-cell>
+      </div>
+    </div>
+
+    <!-- Pagination footer (real DatatableFooter component) -->
+    <rais-datatable-footer
+      *ngIf="variant === 'pagination-footer'"
+      [currentPage]="currentPage"
+      [totalPages]="totalPages"
+      [pageSize]="pageSize"
+    ></rais-datatable-footer>
+  </div>
+</ng-template>

@@ -101,7 +101,7 @@ listed files win over `RAIS_ASSET_BASE` (the Claude Design bundle embeds every i
 - `rais-elements.css` contains `src/index.css`, so it includes its page-level base styles (`* { box-sizing: border-box }`
   and `body` font/colour/background) and the Figtree `@import` from Google Fonts.
 
-## Elements (38)
+## Elements (39)
 
 - [`<rais-accordion-link>`](#rais-accordion-link)
 - [`<rais-applied-filter-chip>`](#rais-applied-filter-chip)
@@ -126,6 +126,7 @@ listed files win over `RAIS_ASSET_BASE` (the Claude Design bundle embeds every i
 - [`<rais-member-central-footer>`](#rais-member-central-footer)
 - [`<rais-member-central-header>`](#rais-member-central-header)
 - [`<rais-modal>`](#rais-modal)
+- [`<rais-page-filter-dropdown-menu>`](#rais-page-filter-dropdown-menu)
 - [`<rais-page-filter-dropdown>`](#rais-page-filter-dropdown)
 - [`<rais-page-filter-searchbar>`](#rais-page-filter-searchbar)
 - [`<rais-radio-or-checkbox>`](#rais-radio-or-checkbox)
@@ -319,6 +320,8 @@ Source: `src/components/datatable-footer/rais-datatable-footer.component.ts`.
 | Event | `event.detail` | Description |
 | --- | --- | --- |
 | `pageSizeChange` | `number` | Emits the new rows-per-page value when one is picked from the dropdown. |
+| `pageChange` | `number` | Emits the page (1-based) the user asked for with an arrow or a page number. |
+| `currentPageChange` | `number` | Same value as `pageChange`; lets a page bind `[(currentPage)]`. |
 
 ### `<rais-date-picker>`
 
@@ -604,6 +607,37 @@ Source: `src/components/modal/rais-modal.component.ts`.
 | `cancelled` | `null` (no value) | Emits when the secondary CTA is clicked. |
 | `closed` | `null` (no value) | Emits when the close (X) button is clicked. |
 
+### `<rais-page-filter-dropdown-menu>`
+
+PageFilter Dropdown Menu — RAIS Filters component
+
+Source: `src/components/page-filter-dropdown-menu/rais-page-filter-dropdown-menu.component.ts`.
+
+| Input | Attribute | Property | Type | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| options | `options` (JSON) | `options` (recommended) | `string[]` | `["Option 1","Builders & Tradesmen's Insurance…` | Options to list |
+| selection | `selection` | `selection` | `"single" \| "multi"` | `"multi"` | single = plain rows, one value \| multi = checkbox rows, several values |
+| selectedIndex | `selected-index` | `selectedIndex` | `number` | `-1` | Committed option for `single` (index into `options`, -1 for none) |
+| selectedIndices | `selected-indices` (JSON) | `selectedIndices` (recommended) | `number[]` | `[]` | Committed options for `multi` (indices into `options`) |
+| query | `query` | `query` | `string` | `""` | Text in the Search field; the list shows only the options containing it |
+| searchPlaceholder | `search-placeholder` | `searchPlaceholder` | `string` | `"Search..."` | Search field placeholder |
+| showSelectAll | `show-select-all` | `showSelectAll` | `boolean` | `true` | Multi only: show Select All / Clear above the search field |
+| showFooter | `show-footer` | `showFooter` | `boolean` | `true` | Show Cancel / Apply. Off: every click applies straight away |
+| focusSearch | `focus-search` | `focusSearch` | `boolean` | `true` | Put the cursor in the Search field when the menu opens |
+| maxVisibleRows | `max-visible-rows` | `maxVisibleRows` | `number` | `8` | Rows visible before the list scrolls |
+| noResultsTitle | `no-results-title` | `noResultsTitle` | `string` | `"No matches for “{query}”"` | No-results title; `{query}` is replaced with the search text |
+| noResultsHint | `no-results-hint` | `noResultsHint` | `string` | `"Check the spelling or try a shorter search."` | No-results hint line |
+| ariaLabel | `aria-label` | `ariaLabel` | `string` | `"Filter options"` | Accessible name of the option list |
+
+| Event | `event.detail` | Description |
+| --- | --- | --- |
+| `queryChange` | `string` | Emits the search text as the user types or clears it |
+| `selectedIndexChange` | `number` | Single: emits the chosen index (pending until Apply when the footer is shown) |
+| `selectedIndicesChange` | `number[]` | Multi: emits the checked indices (pending until Apply when the footer is shown) |
+| `applied` | `PageFilterMenuApplied` | Emits the selection that takes effect: on Apply, or on every click without a footer |
+| `cancelled` | `null` (no value) | Emits when Cancel is clicked; the pending choices are discarded |
+| `closed` | `null` (no value) | Emits when Escape is pressed |
+
 ### `<rais-page-filter-dropdown>`
 
 PageFilter Dropdown — RAIS Filters component
@@ -727,11 +761,20 @@ Source: `src/components/table-cell/rais-table-cell.component.ts`.
 
 | Input | Attribute | Property | Type | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| variant | `variant` | `variant` | `"default" \| "checkbox" \| "input-field-selector" \| "skeleton-loader"` | `"default"` | Content/layout variant of the cell. |
+| variant | `variant` | `variant` | `"default" \| "checkbox" \| "custom" \| "input-field-selector" \| "skeleton-loader"` | `"default"` | Content/layout variant of the cell. |
 | content | `content` | `content` | `string` | `"Content"` | Text rendered in the `default` variant. |
 | checked | `checked` | `checked` | `boolean` | `false` | Checked state for the `checkbox` variant. |
+| align | `align` | `align` | `"start" \| "center" \| "end"` | `"start"` | Horizontal alignment of the cell's content. |
+| fluid | `fluid` | `fluid` | `boolean` | `false` | Fill the parent's width instead of keeping the 134px minimum. `rais-table` sets this so a column can be resized narrower than the default. |
+| clip | `clip` | `clip` | `boolean` | `false` | Clip content that is wider than the cell (text gets an ellipsis). |
+| interactive | `interactive` | `interactive` | `boolean` | `false` | Make the `checkbox` variant focusable and clickable. |
+| ariaLabel | `aria-label` | `ariaLabel` | `string` | `""` | Accessible name for the `checkbox` variant. |
 
-No custom events.
+| Event | `event.detail` | Description |
+| --- | --- | --- |
+| `checkedChange` | `boolean` | Emits the new checked state when an interactive checkbox is toggled. |
+
+Projects its child nodes (`<ng-content>`).
 
 ### `<rais-table-column>`
 
@@ -746,8 +789,18 @@ Source: `src/components/table-column/rais-table-column.component.ts`.
 | cellCount | `cell-count` | `cellCount` | `number` | `20` | How many cells to render when `cellValues` is not provided. |
 | cellValues | `cell-values` (JSON) | `cellValues` (recommended) | `string[]` | `[]` | Optional explicit cell values — when provided, drives count too. |
 | width | `width` | `width` | `string` | `"auto"` | Column width (CSS value). |
+| sortable | `sortable` | `sortable` | `boolean` | `true` | Whether the header shows the sort icon. |
+| sortDirection | `sort-direction` | `sortDirection` | `"asc" \| "desc"` | `null` | Current sort direction of this column, or null when it is not sorted. |
+| interactive | `interactive` | `interactive` | `boolean` | `false` | Make the header sort button and the checkboxes respond to the user. |
+| checkedRows | `checked-rows` (JSON) | `checkedRows` (recommended) | `number[]` | `[]` | Row indexes that are checked (`checkboxes` variant). |
+| allChecked | `all-checked` | `allChecked` | `boolean` | `false` | Checked state of the header's select-all checkbox (`checkboxes` variant). |
+| cellTemplate | `cell-template` (JSON) | `cellTemplate` (recommended) | `TemplateRef<TableColumnCellContext>` | `null` | Optional template that renders each cell instead of plain text. |
 
-No custom events.
+| Event | `event.detail` | Description |
+| --- | --- | --- |
+| `sort` | `null` (no value) | Emits when the interactive header is activated to sort. |
+| `toggleRow` | `number` | Emits the row index whose checkbox was toggled. |
+| `toggleAll` | `boolean` | Emits when the header's select-all checkbox is toggled. |
 
 ### `<rais-table-header>`
 
@@ -761,8 +814,17 @@ Source: `src/components/table-header/rais-table-header.component.ts`.
 | columnName | `column-name` | `columnName` | `string` | `"Column Name"` | Label displayed in the `default` variant. |
 | sortable | `sortable` | `sortable` | `boolean` | `true` | Whether the `default` variant shows a sort icon. |
 | checked | `checked` | `checked` | `boolean` | `false` | Checked state for the `checkbox` variant. |
+| indeterminate | `indeterminate` | `indeterminate` | `boolean` | `false` | Some, but not all, rows are selected (`checkbox` variant). |
+| sortDirection | `sort-direction` | `sortDirection` | `"asc" \| "desc"` | `null` | Current sort direction of this column, or null when it is not sorted. |
+| interactive | `interactive` | `interactive` | `boolean` | `false` | Make the header respond to the user: a sortable header becomes a button that emits `sort`, and the checkbox becomes focusable and emits `checkedChange`. Off by default, so the header stays presentational. |
+| fluid | `fluid` | `fluid` | `boolean` | `false` | Fill the parent's width instead of the fixed 134px (used by rais-table). |
+| align | `align` | `align` | `"start" \| "center" \| "end"` | `"start"` | Horizontal alignment of the label. |
+| ariaLabel | `aria-label` | `ariaLabel` | `string` | `""` | Accessible name for the `checkbox` variant. |
 
-No custom events.
+| Event | `event.detail` | Description |
+| --- | --- | --- |
+| `sort` | `null` (no value) | Emits when an interactive, sortable header is activated. |
+| `checkedChange` | `boolean` | Emits the new checked state when an interactive checkbox is toggled. |
 
 ### `<rais-table>`
 
@@ -773,14 +835,47 @@ Source: `src/components/table/rais-table.component.ts`.
 | Input | Attribute | Property | Type | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | variant | `variant` | `variant` | `"default" \| "loading" \| "pagination-footer"` | `"default"` |  |
+| currentPage | `current-page` | `currentPage` | `number` | `1` | Current page index (1-based). |
+| totalPages | `total-pages` | `totalPages` | `number` | `10` | Total page count. Used in placeholder mode and with `paginationMode="manual"`. |
+| pageSize | `page-size` | `pageSize` | `number` | `10` | Page size (rows-per-page) shown in the footer dropdown. |
 | columnCount | `column-count` | `columnCount` | `number` | `10` |  |
 | rowCount | `row-count` | `rowCount` | `number` | `20` |  |
 | columnNames | `column-names` (JSON) | `columnNames` (recommended) | `string[]` | `[]` | Optional explicit column header labels. |
-| currentPage | `current-page` | `currentPage` | `number` | `1` | Current page index, used by `pagination-footer` variant. |
-| totalPages | `total-pages` | `totalPages` | `number` | `10` | Total page count, used by `pagination-footer` variant. |
-| pageSize | `page-size` | `pageSize` | `number` | `10` | Page size (rows-per-page) shown in the footer dropdown. |
+| columns | `columns` (JSON) | `columns` (recommended) | `RaisTableColumnDef<any>[]` | `[]` | Column definitions. Giving any switches the table to data mode. |
+| rows | `rows` (JSON) | `rows` (recommended) | `any[]` | `null` | The row objects to show. |
+| rowKey | `row-key` | `rowKey` | `string` | `null` | Name of the property that identifies a row, such as `id`. Used for selection and to keep rows stable while sorting. Defaults to the row's index. |
+| ariaLabel | `aria-label` | `ariaLabel` | `string` | `"Data table"` | Accessible name of the table. |
+| loading | `loading` | `loading` | `boolean` | `false` | Show skeleton rows instead of data (also `variant="loading"`). |
+| skeletonRowCount | `skeleton-row-count` | `skeletonRowCount` | `number` | `5` | How many skeleton rows the loading state draws. |
+| emptyTitle | `empty-title` | `emptyTitle` | `string` | `"No Results"` | Heading of the empty state. |
+| emptyMessage | `empty-message` | `emptyMessage` | `string` | `""` | Optional line under the empty-state heading. |
+| emptyCellText | `empty-cell-text` | `emptyCellText` | `string` | `""` | Text shown in a cell whose value is empty. |
+| minWidth | `min-width` | `minWidth` | `number` | `null` | The table never gets narrower than this many px; it scrolls sideways instead. |
+| maxHeight | `max-height` | `maxHeight` | `number` | `null` | Limits the table's height, in px. The rows then scroll inside the table under a fixed header, with the table's own scrollbars. |
+| pinnedScrollbar | `pinned-scrollbar` | `pinnedScrollbar` | `boolean` | `true` | Keep a horizontal scrollbar pinned to the bottom of the window while the user scrolls through the rows. Only applies when `maxHeight` is not set. |
+| rowHover | `row-hover` | `rowHover` | `boolean` | `true` | Tint the row under the pointer. |
+| sort | `sort` (JSON) | `sort` (recommended) | `RaisTableSort` | `null` | Current sort, or null. Two-way: `[(sort)]`. |
+| sortMode | `sort-mode` | `sortMode` | `"client" \| "manual"` | `"client"` | `client` sorts the rows here; `manual` only emits `sortChange`. |
+| paginated | `paginated` | `paginated` | `boolean` | `false` | Show the pagination footer (also `variant="pagination-footer"`). |
+| paginationMode | `pagination-mode` | `paginationMode` | `"client" \| "manual"` | `"client"` | `client` pages the rows here; `manual` only emits `pageChange`. |
+| pageSizeOptions | `page-size-options` (JSON) | `pageSizeOptions` (recommended) | `number[]` | `[10,25,50,100]` | Rows-per-page choices in the footer dropdown. |
+| resizable | `resizable` | `resizable` | `boolean` | `true` | Columns can be resized by dragging their edge. |
+| columnWidths | `column-widths` (JSON) | `columnWidths` (recommended) | `{ [x: string]: number; }` | `null` | Column widths in px by column key. Bind `[(columnWidths)]`, save the value wherever the page keeps its settings, and pass it back to restore. |
+| persistWidthsKey | `persist-widths-key` | `persistWidthsKey` | `string` | `null` | When set, the table saves widths in localStorage under this key and restores them itself. Use a key that is unique per table. |
+| selectedKeys | `selected-keys` (JSON) | `selectedKeys` (recommended) | `unknown[]` | `[]` | Keys of the selected rows (needs a `variant: 'checkbox'` column). |
 
-No custom events.
+`columns` items: `RaisTableColumnDef = { key: string; header: string; field?: string; value?: (row: any, rowIndex: number) => unknown; sortValue?: (row: any) => unknown; variant?: "default" | "checkbox"; width?: number; minWidth?: number; maxWidth?: number; grow?: boolean; sortable?: boolean; resizable?: boolean; sticky?: "start" | "end"; align?: "start" | "center" | "end"; overflowVisible?: boolean; cellTemplate?: TemplateRef<RaisTableCellContext<any>>; headerTemplate?: TemplateRef<RaisTableHeaderContext<any>> }`
+
+`sort` items: `RaisTableSort = { key: string; direction: "asc" | "desc" }`
+
+| Event | `event.detail` | Description |
+| --- | --- | --- |
+| `sortChange` | `RaisTableSort \| null` |  |
+| `pageChange` | `number` |  |
+| `pageSizeChange` | `number` |  |
+| `columnWidthsChange` | `Record<string, number>` |  |
+| `columnResize` | `{ key: string; width: number; widths: Record<string, number> }` | Emits once when the user finishes resizing or fitting one column. |
+| `selectedKeysChange` | `unknown[]` |  |
 
 ### `<rais-text-field>`
 

@@ -1,0 +1,192 @@
+// PageFilter Dropdown Menu — RAIS Filters component
+// Mirrors the Figma `PageFilter Dropdown Menu` set. All colors, spacing and
+// radii come from the RAIS tokens in src/index.css:
+//   panel             --color-surface-primary / --color-border-default / --shadow-md, radius --border-radius-sm
+//   panel padding     --spacing-03 (8px), --spacing-03 between sections
+//   divider           --color-divider
+//   search field      40px, --color-input-bg / --color-input-border, focus --color-input-border-focus,
+//                     placeholder --color-input-placeholder, padding --spacing-03 --spacing-05
+//   option padding    --spacing-03 --spacing-05 (8px 12px), radius --border-radius-sm
+//   option text       --font-size-sm, --color-text-primary
+//   hover             --color-bg-hover
+//   keyboard active   --color-bg-hover + 2px inset --color-border-focus ring
+//   selected (single) --color-bg-selected + --color-link-primary, semibold
+//   no results        --color-text-primary semibold / --color-text-secondary hint
+//   scrollbar         thumb --color-border-default on --color-divider track
+
+// Figma: 2px between option rows (smaller than the smallest spacing token).
+$row-gap: 2px;
+$row-height: 36px; // 20px line + 2 × --spacing-03 — keep in sync with ROW_HEIGHT in the .ts
+$search-height: 40px;
+
+:host {
+  display: block;
+  width: 350px;
+  font-family: var(--font-family-text);
+}
+
+.rais-pf-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-03);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--spacing-03);
+  background: var(--color-surface-primary);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--shadow-md);
+
+  &__header,
+  &__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-03);
+  }
+
+  &__bulk {
+    display: flex;
+    gap: var(--spacing-03);
+  }
+
+  &__divider {
+    height: 1px;
+    background: var(--color-divider);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-05);
+  }
+
+  // ---- Search field ----
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-03);
+    height: $search-height;
+    box-sizing: border-box;
+    padding: var(--spacing-03) var(--spacing-05);
+    background: var(--color-input-bg);
+    border: 1px solid var(--color-input-border);
+    border-radius: var(--border-radius-sm);
+
+    &:focus-within { border-color: var(--color-input-border-focus); }
+  }
+
+  &__search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: var(--font-family-text);
+    font-size: var(--font-size-sm);
+    line-height: 20px;
+    color: var(--color-text-primary);
+
+    &::placeholder { color: var(--color-input-placeholder); }
+  }
+
+  &__search-icon,
+  &__search-clear img {
+    display: block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  &__search-clear {
+    display: flex;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    border-radius: var(--border-radius-full);
+
+    &:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+  }
+
+  // ---- Options: capped at `maxVisibleRows` rows, scrolls inside the panel ----
+  &__viewport {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-default) var(--color-divider);
+    scrollbar-gutter: stable;
+
+    &::-webkit-scrollbar { width: 4px; }
+    &::-webkit-scrollbar-track { background: var(--color-divider); border-radius: 2px; }
+    &::-webkit-scrollbar-thumb { background: var(--color-border-default); border-radius: 2px; }
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    gap: $row-gap;
+    padding-right: var(--spacing-01);
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    min-height: $row-height;
+    box-sizing: border-box;
+    padding: var(--spacing-03) var(--spacing-05);
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-regular);
+    line-height: 20px;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    // Long names wrap and the row grows; nothing is cut.
+    overflow-wrap: anywhere;
+
+    &:hover { background: var(--color-bg-hover); }
+
+    // Reached with the arrow keys; not committed until Enter.
+    &--active {
+      background: var(--color-bg-hover);
+      box-shadow: inset 0 0 0 2px var(--color-border-focus);
+    }
+
+    // Single: the chosen value. Multi rows keep the default background so
+    // several checked rows stay readable.
+    &--selected,
+    &--selected:hover,
+    &--selected.rais-pf-menu__option--active {
+      background: var(--color-bg-selected);
+      color: var(--color-link-primary);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    // The checkbox is drawn by rais-radio-or-checkbox; the row handles the click.
+    &--multi rais-radio-or-checkbox {
+      pointer-events: none;
+      min-width: 0;
+    }
+  }
+
+  // ---- No results ----
+  &__message {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-01);
+    padding: var(--spacing-03) var(--spacing-05);
+  }
+
+  &__message-title {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    line-height: 20px;
+    color: var(--color-text-primary);
+  }
+
+  &__message-hint {
+    font-size: var(--font-size-xs);
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+  }
+}

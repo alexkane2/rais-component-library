@@ -3,11 +3,39 @@
   [class.rais-table-header--default]="variant === 'default'"
   [class.rais-table-header--skeleton-loader]="variant === 'skeleton-loader'"
   [class.rais-table-header--checkbox]="variant === 'checkbox'"
+  [class.rais-table-header--fluid]="fluid"
+  [class.rais-table-header--align-center]="align === 'center'"
+  [class.rais-table-header--align-end]="align === 'end'"
 >
   <!-- Default: column name + optional sort icon -->
   <ng-container *ngIf="variant === 'default'">
-    <span class="rais-table-header__label">{{ columnName }}</span>
-    <span *ngIf="sortable" class="rais-table-header__sort-icon" aria-hidden="true"></span>
+    <!-- Interactive: the whole header is one sort button -->
+    <button
+      *ngIf="sortButton; else staticHeader"
+      type="button"
+      class="rais-table-header__sort-button"
+      [attr.aria-label]="columnName + ', ' + sortHint"
+      (click)="sort.emit()"
+    >
+      <span class="rais-table-header__label">{{ columnName }}</span>
+      <span
+        class="rais-table-header__sort-icon"
+        [class.rais-table-header__sort-icon--asc]="sortDirection === 'asc'"
+        [class.rais-table-header__sort-icon--desc]="sortDirection === 'desc'"
+        aria-hidden="true"
+      ></span>
+    </button>
+
+    <ng-template #staticHeader>
+      <span class="rais-table-header__label">{{ columnName }}</span>
+      <span
+        *ngIf="sortable"
+        class="rais-table-header__sort-icon"
+        [class.rais-table-header__sort-icon--asc]="sortDirection === 'asc'"
+        [class.rais-table-header__sort-icon--desc]="sortDirection === 'desc'"
+        aria-hidden="true"
+      ></span>
+    </ng-template>
   </ng-container>
 
   <!-- Skeleton loader -->
@@ -17,8 +45,15 @@
   <span
     *ngIf="variant === 'checkbox'"
     class="rais-table-header__checkbox"
-    [class.rais-table-header__checkbox--checked]="checked"
+    [class.rais-table-header__checkbox--checked]="checked && !indeterminate"
+    [class.rais-table-header__checkbox--indeterminate]="indeterminate"
+    [class.rais-table-header__checkbox--interactive]="interactive"
     role="checkbox"
-    [attr.aria-checked]="checked"
+    [attr.aria-checked]="indeterminate ? 'mixed' : checked"
+    [attr.aria-label]="ariaLabel || null"
+    [attr.tabindex]="interactive ? 0 : null"
+    (click)="toggleChecked($event)"
+    (keydown.space)="toggleChecked($event)"
+    (keydown.enter)="toggleChecked($event)"
   ></span>
 </div>

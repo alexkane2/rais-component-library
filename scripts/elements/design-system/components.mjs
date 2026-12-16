@@ -161,7 +161,7 @@ export const COMPONENTS = {
     summary: 'The pagination footer for data tables: first/previous/next/last arrows, a window of page numbers and a page-size dropdown.',
     example: '<DatatableFooter currentPage={3} totalPages={10} pageSize={25} />',
     notes: [
-      'It draws the pager for `currentPage` of `totalPages` (`visiblePageCount` numbers around the current page); change `currentPage` yourself.',
+      'It draws the pager for `currentPage` of `totalPages` (`visiblePageCount` numbers around the current page). The arrows and page numbers move it and report the new page through `onPageChange`.',
       'Put it directly under the table, at the table\'s width. `showScrollbar` adds the slim scrollbar bar above it.',
     ],
     preview: { layout: 'stack', height: 330, stories: ['Default', 'Middle Page', 'No Scrollbar'] },
@@ -349,6 +349,16 @@ export const COMPONENTS = {
       stories: ['Horizontal — With Value', 'Horizontal — Placeholder', 'Vertical — With Value', 'Vertical — Placeholder'],
     },
   },
+  'rais-page-filter-dropdown-menu': {
+    summary: 'The menu under a pill-shaped page filter, with its own search field, single or multi selection and Cancel / Apply.',
+    example: '<PageFilterDropdownMenu options={["Hudson Valley Insurance", "Keystone Coverage LLC", "Plumb Perfect LLC"]} selection="multi" selectedIndices={[0]} onApplied={({ options }) => setAgencies(options)} />',
+    notes: [
+      'Use it under `PageFilterDropdown`, 4px below the pill with left edges aligned. The search field is inside the menu because the pill is too narrow to type in; form fields keep `Dropdown` with `DropdownMenu`.',
+      '`selection` is `single` (plain rows) or `multi` (checkbox rows, with Select All / Clear when `showSelectAll`). Typing narrows the list to the options containing `query`; the first match is keyboard-active so Enter commits or toggles it.',
+      'With `showFooter`, choices take effect on Apply (`onApplied` gets `{ indices, options }`); without it, every click applies straight away. Indices refer to `options`, not the filtered list.',
+    ],
+    preview: { layout: 'row', height: 540, stories: ['Multi Default', 'Multi Typing', 'Single Default', 'Single No Results'] },
+  },
   'rais-page-filter-searchbar': {
     summary: 'A compact pill-shaped search input for the filter bars above tables.',
     example: '<PageFilterSearchbar placeholder="Search..." width={343} />',
@@ -422,9 +432,11 @@ export const COMPONENTS = {
     },
   },
   'rais-table-cell': {
-    summary: 'One data-table cell: text, a checkbox, an inline dropdown selector or a skeleton loader.',
+    summary: 'One data-table cell: text, custom content, a checkbox, an inline dropdown selector or a skeleton loader.',
     example: '<TableCell content="06/09/2026" />',
     notes: [
+      '`variant="custom"` shows the cell\'s children instead of `content`: a link, a chip, a button or an editor.',
+      '`align` places the content at the start, center or end. `fluid` fills the parent\'s width; `clip` cuts long content with an ellipsis.',
       'Each cell paints its own 1px #CCCCCC border, so neighbouring cells collapse into one grid line.',
       'Tables are usually built from `TableColumn`, which renders its cells.',
     ],
@@ -437,6 +449,7 @@ export const COMPONENTS = {
       'Build a table column by column: put the TableColumns side by side in an element with the class `rais-data-table` (from bundle.css). It lays them out as the Insured Payments tables do, and lets headers and cells shrink to `width`s under their 134px minimum.',
       '`cellValues` sets the cells\' text and how many there are; without it, `cellCount` placeholder cells render.',
       '`variant="checkboxes"` is a select column (Insured Payments gives it `width="50px"`).',
+      '`interactive` turns on the sort button (`sortDirection`, `onSort`) and the checkboxes (`checkedRows`, `allChecked`, `onToggleRow`, `onToggleAll`).',
     ],
     preview: {
       layout: 'table',
@@ -453,15 +466,21 @@ export const COMPONENTS = {
   'rais-table-header': {
     summary: 'A data-table column header: a sortable label on the slate header color, a select-all checkbox, or a skeleton loader.',
     example: '<TableHeader columnName="Payment Posted Date" />',
-    notes: ['`sortable` shows the sort glyph (on by default).'],
+    notes: [
+      '`sortable` shows the sort glyph (on by default); `sortDirection` (`asc` or `desc`) swaps it for a caret.',
+      '`interactive` makes the header a sort button that reports `onSort`, and makes the checkbox clickable (`onCheckedChange`).',
+    ],
     preview: { layout: 'row', height: 110, stories: ['Default', 'Skeleton Loader', 'Checkbox'] },
   },
   'rais-table': {
-    summary: 'A data table of placeholder rows — plain, loading skeleton, or with a pagination footer — for loading states and wireframes.',
+    summary: 'The data table: real rows and columns with sorting, resizable and sticky columns, a pinned horizontal scrollbar, pagination and loading and empty states — or placeholder rows for wireframes.',
     example: '<Table variant="loading" columnCount={6} rowCount={8} />',
     notes: [
-      'Its cells hold placeholder text; `columnNames` labels the headers. For real data compose `TableColumn`s.',
-      '`variant="pagination-footer"` adds a `DatatableFooter` for `currentPage`, `totalPages` and `pageSize`.',
+      'Data mode: pass `columns` (`{ key, header, width, sticky, align, sortable, resizable }`) and `rows` (objects read by each column\'s `key` or `field`). `rowKey` names the property that identifies a row.',
+      'Headers sort on click and report `onSortChange`. Column edges drag to resize, double-click to fit, and report `onColumnWidthsChange`; pass the value back as `columnWidths`, or set `persistWidthsKey`, to restore them.',
+      'It scrolls sideways when the columns are wider than the page, with a horizontal scrollbar pinned to the bottom of the window. `minWidth` sets the narrowest the table gets; `maxHeight` scrolls the rows inside the table instead.',
+      '`loading` draws skeleton rows; no rows shows `emptyTitle` and `emptyMessage`. `paginated` adds the `DatatableFooter`.',
+      'Without `columns` it draws placeholder rows: `columnNames` labels the headers, and `variant="pagination-footer"` adds a `DatatableFooter` for `currentPage`, `totalPages` and `pageSize`.',
     ],
     preview: {
       layout: 'stack',
